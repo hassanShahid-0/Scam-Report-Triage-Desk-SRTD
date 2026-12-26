@@ -1,0 +1,11 @@
+Scam-Report Triage Desk (SRTD) - CS-301L
+
+GitHub repository : https://github.com/hassanShahid-0/scam-report-triage-desk
+Live demo (web)   : https://YOUR-FRONTEND.vercel.app
+Live API          : https://YOUR-BACKEND.onrender.com/api
+API docs (Swagger): https://YOUR-BACKEND.onrender.com/api/docs
+CI runs           : https://github.com/hassanShahid-0/scam-report-triage-desk/actions
+
+Demo accounts (synthetic data, password Demo@1234): admin@srtd.test (not on a hosted version), head1@srtd.test,
+                            officer1@srtd.test, reporter1@srtd.test
+Local fallback demo: docker compose up --build  ->  http://localhost:8080

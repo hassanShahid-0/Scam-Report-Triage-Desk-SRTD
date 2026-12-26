@@ -1,0 +1,5034 @@
+{
+  "collection": {
+    "info": {
+      "_postman_id": "341417ca-5c12-5bdc-8971-52f63e0f9568",
+      "name": "SRTD - Scam-Report Triage Desk API",
+      "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+      "description": {
+        "content": "CS-301L project API tests: test cases T01-T16 (Version 1), T17-T24 (roles and departments), T25-T29 (report management and assignment), T30-T35 (investigation and scam intelligence) T36-T41 (management and analytics) and T42-T45 (workload and simultaneous requests), plus setup and extra checks. Run in order with the Collection Runner or Newman against a seeded database.",
+        "type": "text/plain"
+      }
+    }
+  },
+  "environment": {
+    "name": "SRTD CI"
+  },
+  "globals": {
+    "values": []
+  },
+  "run": {
+    "stats": {
+      "iterations": {
+        "total": 1,
+        "pending": 0,
+        "failed": 0
+      },
+      "items": {
+        "total": 218,
+        "pending": 0,
+        "failed": 0
+      },
+      "scripts": {
+        "total": 266,
+        "pending": 0,
+        "failed": 0
+      },
+      "prerequests": {
+        "total": 218,
+        "pending": 0,
+        "failed": 0
+      },
+      "requests": {
+        "total": 226,
+        "pending": 0,
+        "failed": 0
+      },
+      "tests": {
+        "total": 218,
+        "pending": 0,
+        "failed": 0
+      },
+      "assertions": {
+        "total": 364,
+        "pending": 0,
+        "failed": 0
+      },
+      "testScripts": {
+        "total": 218,
+        "pending": 0,
+        "failed": 0
+      },
+      "prerequestScripts": {
+        "total": 48,
+        "pending": 0,
+        "failed": 0
+      }
+    },
+    "timings": {
+      "responseAverage": 21.340707964601776,
+      "responseMin": 2,
+      "responseMax": 162,
+      "responseSd": 22.511625854518595,
+      "dnsAverage": 0,
+      "dnsMin": 0,
+      "dnsMax": 0,
+      "dnsSd": 0,
+      "firstByteAverage": 0,
+      "firstByteMin": 0,
+      "firstByteMax": 0,
+      "firstByteSd": 0,
+      "started": 1798085715323,
+      "completed": 1798085736200
+    },
+    "transfers": {
+      "responseTotal": 330983
+    },
+    "failures": [],
+    "executions": [
+      {
+        "item": {
+          "name": "API health check"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/health"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 42
+        },
+        "assertions": [
+          {
+            "assertion": "API is up (200)",
+            "passed": true
+          },
+          {
+            "assertion": "Database is up",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T01 Register reporter with valid data"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/auth/register"
+        },
+        "response": {
+          "code": 201,
+          "status": "Created",
+          "responseTime": 113
+        },
+        "assertions": [
+          {
+            "assertion": "T01: 201 Created",
+            "passed": true
+          },
+          {
+            "assertion": "Returns a token and a REPORTER user",
+            "passed": true
+          },
+          {
+            "assertion": "Password hash is never returned",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T02 Register with invalid email and short password"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/auth/register"
+        },
+        "response": {
+          "code": 400,
+          "status": "Bad Request",
+          "responseTime": 6
+        },
+        "assertions": [
+          {
+            "assertion": "T02: 400 Bad Request",
+            "passed": true
+          },
+          {
+            "assertion": "Field messages are returned as an array",
+            "passed": true
+          },
+          {
+            "assertion": "Error body has the standard shape",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T03 Login as reporter"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/auth/login"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 65
+        },
+        "assertions": [
+          {
+            "assertion": "T03: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Token stored in reporterToken",
+            "passed": true
+          },
+          {
+            "assertion": "Role is REPORTER",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T03b Login as officer (setup)"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/auth/login"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 73
+        },
+        "assertions": [
+          {
+            "assertion": "200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Token stored in officerToken; role is OFFICER",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T03c Login as the second officer of the general department (setup)"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/auth/login"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 62
+        },
+        "assertions": [
+          {
+            "assertion": "200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Works in one department",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T03d Login as department head (setup)"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/auth/login"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 67
+        },
+        "assertions": [
+          {
+            "assertion": "200 OK",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T04 Login with wrong password"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/auth/login"
+        },
+        "response": {
+          "code": 401,
+          "status": "Unauthorized",
+          "responseTime": 64
+        },
+        "assertions": [
+          {
+            "assertion": "T04: 401 Unauthorized",
+            "passed": true
+          },
+          {
+            "assertion": "Generic message (no user enumeration)",
+            "passed": true
+          },
+          {
+            "assertion": "Error body has the standard shape",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "Get scam types (setup)"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/scam-types"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 8
+        },
+        "assertions": [
+          {
+            "assertion": "200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Reporter sees active types only, without report counts",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T05a Create report reusing a seeded phone number"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/reports"
+        },
+        "response": {
+          "code": 201,
+          "status": "Created",
+          "responseTime": 97
+        },
+        "assertions": [
+          {
+            "assertion": "T05 create: 201 Created",
+            "passed": true
+          },
+          {
+            "assertion": "Reference number generated (SRD-YYYY-NNNNNN)",
+            "passed": true
+          },
+          {
+            "assertion": "Phone was normalised and masked",
+            "passed": true
+          },
+          {
+            "assertion": "Reporter response hides officer-only match fields",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T05b1 Which officer got it? (setup)"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/reports/593a3d97-0e05-41de-8e04-1f2b236cf006"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 81
+        },
+        "assertions": [
+          {
+            "assertion": "200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Assigned to one of the two demo officers",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T05b Officer sees the report flagged (matchScore >= 50)"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/reports/593a3d97-0e05-41de-8e04-1f2b236cf006"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 55
+        },
+        "assertions": [
+          {
+            "assertion": "200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "T05: flagged true, matchScore 50 or more",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T05c Reporter reads own report"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/reports/593a3d97-0e05-41de-8e04-1f2b236cf006"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 38
+        },
+        "assertions": [
+          {
+            "assertion": "T05 read: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Status is SUBMITTED and editable",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T05d Reporter edits the title"
+        },
+        "request": {
+          "method": "PATCH",
+          "path": "/api/reports/593a3d97-0e05-41de-8e04-1f2b236cf006"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 28
+        },
+        "assertions": [
+          {
+            "assertion": "T05 edit: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Title updated",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T05e Reporter tries to set status (mass assignment) -> 400"
+        },
+        "request": {
+          "method": "PATCH",
+          "path": "/api/reports/593a3d97-0e05-41de-8e04-1f2b236cf006"
+        },
+        "response": {
+          "code": 400,
+          "status": "Bad Request",
+          "responseTime": 6
+        },
+        "assertions": [
+          {
+            "assertion": "Unknown/forbidden field rejected with 400",
+            "passed": true
+          },
+          {
+            "assertion": "Message names the property",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T05f Reporter withdraws the report"
+        },
+        "request": {
+          "method": "DELETE",
+          "path": "/api/reports/593a3d97-0e05-41de-8e04-1f2b236cf006"
+        },
+        "response": {
+          "code": 204,
+          "status": "No Content",
+          "responseTime": 11
+        },
+        "assertions": [
+          {
+            "assertion": "T05 withdraw: 204 No Content",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T06 Create report with future date and negative amount"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/reports"
+        },
+        "response": {
+          "code": 400,
+          "status": "Bad Request",
+          "responseTime": 11
+        },
+        "assertions": [
+          {
+            "assertion": "T06: 400 Bad Request",
+            "passed": true
+          },
+          {
+            "assertion": "Explains both problems",
+            "passed": true
+          },
+          {
+            "assertion": "Error body has the standard shape",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T07 GET /reports with no token"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/reports"
+        },
+        "response": {
+          "code": 401,
+          "status": "Unauthorized",
+          "responseTime": 5
+        },
+        "assertions": [
+          {
+            "assertion": "T07: 401 Unauthorized",
+            "passed": true
+          },
+          {
+            "assertion": "Error body has the standard shape",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T08a GET /reports with a tampered token"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/reports"
+        },
+        "response": {
+          "code": 401,
+          "status": "Unauthorized",
+          "responseTime": 6
+        },
+        "assertions": [
+          {
+            "assertion": "T08: 401 for a tampered token",
+            "passed": true
+          },
+          {
+            "assertion": "Message says the token is invalid",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T08b GET /reports with an expired token"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/reports"
+        },
+        "response": {
+          "code": 401,
+          "status": "Unauthorized",
+          "responseTime": 4
+        },
+        "assertions": [
+          {
+            "assertion": "T08: 401 for an expired token",
+            "passed": true
+          },
+          {
+            "assertion": "Message mentions expiry (or an invalid signature if ciJwtSecret differs)",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "Find another reporter's report (setup)"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/reports?limit=50&sort=referenceNo"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 19
+        },
+        "assertions": [
+          {
+            "assertion": "200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Found a report owned by someone else",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T09 Reporter requests another reporter's report"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/reports/677de963-0908-4ea1-b127-10429303da15"
+        },
+        "response": {
+          "code": 403,
+          "status": "Forbidden",
+          "responseTime": 11
+        },
+        "assertions": [
+          {
+            "assertion": "T09: 403 Forbidden",
+            "passed": true
+          },
+          {
+            "assertion": "Error body has the standard shape",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T10 Reporter requests GET /audit-logs"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/audit-logs"
+        },
+        "response": {
+          "code": 403,
+          "status": "Forbidden",
+          "responseTime": 7
+        },
+        "assertions": [
+          {
+            "assertion": "T10: 403 Forbidden",
+            "passed": true
+          },
+          {
+            "assertion": "Error body has the standard shape",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T11a Officer reads audit count (before)"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/audit-logs?limit=1"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 19
+        },
+        "assertions": [
+          {
+            "assertion": "200 OK",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T11b Officer reads case count (before)"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/cases?limit=1"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 12
+        },
+        "assertions": [
+          {
+            "assertion": "200 OK",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T11c Reporter POSTs /cases"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/cases"
+        },
+        "response": {
+          "code": 403,
+          "status": "Forbidden",
+          "responseTime": 3
+        },
+        "assertions": [
+          {
+            "assertion": "T11: 403 Forbidden",
+            "passed": true
+          },
+          {
+            "assertion": "Error body has the standard shape",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T11d Audit count unchanged (after)"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/audit-logs?limit=1"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 18
+        },
+        "assertions": [
+          {
+            "assertion": "200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "T11: no audit entry was written for the rejected request",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T11e Case count unchanged (after)"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/cases?limit=1"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 10
+        },
+        "assertions": [
+          {
+            "assertion": "T11: no case was created",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "Reporter submits the workflow report (setup)"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/reports"
+        },
+        "response": {
+          "code": 201,
+          "status": "Created",
+          "responseTime": 40
+        },
+        "assertions": [
+          {
+            "assertion": "201 Created",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "Which officer got the workflow report? (setup)"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/reports/161723e5-2711-4e5b-adee-5abaa7050717"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 14
+        },
+        "assertions": [
+          {
+            "assertion": "200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Assigned to one of the two demo officers",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T12 Officer GET /reports/:id/matches"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/reports/161723e5-2711-4e5b-adee-5abaa7050717/matches"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 15
+        },
+        "assertions": [
+          {
+            "assertion": "T12: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Lists overlapping reports with shared indicators",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T12b Reporter cannot see matches"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/reports/161723e5-2711-4e5b-adee-5abaa7050717/matches"
+        },
+        "response": {
+          "code": 403,
+          "status": "Forbidden",
+          "responseTime": 3
+        },
+        "assertions": [
+          {
+            "assertion": "403 Forbidden",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T13a Officer creates a case"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/cases"
+        },
+        "response": {
+          "code": 201,
+          "status": "Created",
+          "responseTime": 21
+        },
+        "assertions": [
+          {
+            "assertion": "T13 create: 201 Created",
+            "passed": true
+          },
+          {
+            "assertion": "Case number generated and status OPEN",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T13b Officer reads the case"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/cases/a248c7a6-81d4-44bb-86a3-d961f61daa6b"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 13
+        },
+        "assertions": [
+          {
+            "assertion": "T13 read: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Allowed transitions are listed",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T13c Officer updates status OPEN -> INVESTIGATING"
+        },
+        "request": {
+          "method": "PATCH",
+          "path": "/api/cases/a248c7a6-81d4-44bb-86a3-d961f61daa6b"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 22
+        },
+        "assertions": [
+          {
+            "assertion": "T13 update: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Status changed",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T13d Invalid transition INVESTIGATING -> CLOSED"
+        },
+        "request": {
+          "method": "PATCH",
+          "path": "/api/cases/a248c7a6-81d4-44bb-86a3-d961f61daa6b"
+        },
+        "response": {
+          "code": 409,
+          "status": "Conflict",
+          "responseTime": 6
+        },
+        "assertions": [
+          {
+            "assertion": "409 Conflict for an invalid transition",
+            "passed": true
+          },
+          {
+            "assertion": "Error body has the standard shape",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T13e Officer deletes the empty case"
+        },
+        "request": {
+          "method": "DELETE",
+          "path": "/api/cases/a248c7a6-81d4-44bb-86a3-d961f61daa6b"
+        },
+        "response": {
+          "code": 204,
+          "status": "No Content",
+          "responseTime": 19
+        },
+        "assertions": [
+          {
+            "assertion": "T13 delete: 204 No Content",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T13f Deleted case is gone"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/cases/a248c7a6-81d4-44bb-86a3-d961f61daa6b"
+        },
+        "response": {
+          "code": 404,
+          "status": "Not Found",
+          "responseTime": 14
+        },
+        "assertions": [
+          {
+            "assertion": "404 Not Found",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T14a Officer opens the workflow case"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/cases"
+        },
+        "response": {
+          "code": 201,
+          "status": "Created",
+          "responseTime": 25
+        },
+        "assertions": [
+          {
+            "assertion": "201 Created",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T14b Officer links the report to the case"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/cases/693420fa-473b-4a55-b368-b8a89ee381b1/reports"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 26
+        },
+        "assertions": [
+          {
+            "assertion": "T14 link: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Case now has the report and its loss",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T14c Linking the same report again -> 409"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/cases/693420fa-473b-4a55-b368-b8a89ee381b1/reports"
+        },
+        "response": {
+          "code": 409,
+          "status": "Conflict",
+          "responseTime": 13
+        },
+        "assertions": [
+          {
+            "assertion": "409 Conflict: already linked",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T14d Officer adds ACCOUNT_FREEZE_REQUESTED"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/cases/693420fa-473b-4a55-b368-b8a89ee381b1/actions"
+        },
+        "response": {
+          "code": 201,
+          "status": "Created",
+          "responseTime": 8
+        },
+        "assertions": [
+          {
+            "assertion": "T14 action: 201 Created",
+            "passed": true
+          },
+          {
+            "assertion": "Action is PENDING and public",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T14e Case OPEN -> INVESTIGATING"
+        },
+        "request": {
+          "method": "PATCH",
+          "path": "/api/cases/693420fa-473b-4a55-b368-b8a89ee381b1"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 18
+        },
+        "assertions": [
+          {
+            "assertion": "200 OK",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T14f Case INVESTIGATING -> ESCALATED"
+        },
+        "request": {
+          "method": "PATCH",
+          "path": "/api/cases/693420fa-473b-4a55-b368-b8a89ee381b1"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 18
+        },
+        "assertions": [
+          {
+            "assertion": "200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Case is ESCALATED",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T14g Officer marks the action DONE"
+        },
+        "request": {
+          "method": "PATCH",
+          "path": "/api/actions/b06cd746-6dfc-4c05-a2ab-f1bf02b8f34e"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 11
+        },
+        "assertions": [
+          {
+            "assertion": "200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "completedAt is set",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T14h Reporter reads the updated timeline"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/reports/161723e5-2711-4e5b-adee-5abaa7050717"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 162
+        },
+        "assertions": [
+          {
+            "assertion": "T14 reporter read: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Report is LINKED and its case is ESCALATED",
+            "passed": true
+          },
+          {
+            "assertion": "Public action is visible on the timeline",
+            "passed": true
+          },
+          {
+            "assertion": "Officer-only fields stay hidden",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T14i Case with actions cannot be deleted"
+        },
+        "request": {
+          "method": "DELETE",
+          "path": "/api/cases/693420fa-473b-4a55-b368-b8a89ee381b1"
+        },
+        "response": {
+          "code": 409,
+          "status": "Conflict",
+          "responseTime": 25
+        },
+        "assertions": [
+          {
+            "assertion": "409 Conflict",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T15 Officer GET /audit-logs"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/audit-logs?limit=50"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 22
+        },
+        "assertions": [
+          {
+            "assertion": "T15: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Contains the case CRUD entries from T13 (CREATE and DELETE)",
+            "passed": true
+          },
+          {
+            "assertion": "Contains the link from T14",
+            "passed": true
+          },
+          {
+            "assertion": "Every entry has actor, action, record and timestamp",
+            "passed": true
+          },
+          {
+            "assertion": "No password, hash, token or full account number in any entry",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T17 Registration with a role is rejected"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/auth/register"
+        },
+        "response": {
+          "code": 400,
+          "status": "Bad Request",
+          "responseTime": 3
+        },
+        "assertions": [
+          {
+            "assertion": "T17: 400 Bad Request",
+            "passed": true
+          },
+          {
+            "assertion": "Message names the property",
+            "passed": true
+          },
+          {
+            "assertion": "Error body has the standard shape",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T18a Role and departments of the head"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/auth/me"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 9
+        },
+        "assertions": [
+          {
+            "assertion": "T18: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Role is HEAD, with more than one department",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T18b Login as officer of the online department (setup)"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/auth/login"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 58
+        },
+        "assertions": [
+          {
+            "assertion": "200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Works in another department",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T19a Officer lists reports of the own department only"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/reports?limit=50"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 28
+        },
+        "assertions": [
+          {
+            "assertion": "T19: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "No report of another department",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T19b Officer opens a report of another department"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/reports/161723e5-2711-4e5b-adee-5abaa7050717"
+        },
+        "response": {
+          "code": 403,
+          "status": "Forbidden",
+          "responseTime": 10
+        },
+        "assertions": [
+          {
+            "assertion": "T19: 403 Forbidden",
+            "passed": true
+          },
+          {
+            "assertion": "Error body has the standard shape",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T19c Officer opens a case of another department"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/cases/693420fa-473b-4a55-b368-b8a89ee381b1"
+        },
+        "response": {
+          "code": 403,
+          "status": "Forbidden",
+          "responseTime": 8
+        },
+        "assertions": [
+          {
+            "assertion": "T19: 403 Forbidden",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T19d Officer asks for the members of another department"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/departments/376e00c4-d935-438e-a175-768c44f6b32a"
+        },
+        "response": {
+          "code": 403,
+          "status": "Forbidden",
+          "responseTime": 5
+        },
+        "assertions": [
+          {
+            "assertion": "T19: 403 Forbidden",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T20a Officer cannot create accounts"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/users/officers"
+        },
+        "response": {
+          "code": 403,
+          "status": "Forbidden",
+          "responseTime": 10
+        },
+        "assertions": [
+          {
+            "assertion": "T20: 403 Forbidden",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T20b Head creates an officer"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/users/officers"
+        },
+        "response": {
+          "code": 201,
+          "status": "Created",
+          "responseTime": 63
+        },
+        "assertions": [
+          {
+            "assertion": "T20: 201 Created",
+            "passed": true
+          },
+          {
+            "assertion": "The account is an OFFICER of the chosen department",
+            "passed": true
+          },
+          {
+            "assertion": "Password hash is never returned",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T20c Head cannot send a role"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/users/officers"
+        },
+        "response": {
+          "code": 400,
+          "status": "Bad Request",
+          "responseTime": 5
+        },
+        "assertions": [
+          {
+            "assertion": "T20: 400 Bad Request",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T20d Head cannot create a head"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/users/heads"
+        },
+        "response": {
+          "code": 403,
+          "status": "Forbidden",
+          "responseTime": 15
+        },
+        "assertions": [
+          {
+            "assertion": "T20: 403 Forbidden",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T20e The new officer can log in"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/auth/login"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 68
+        },
+        "assertions": [
+          {
+            "assertion": "T20: 200 OK",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T21a Reporter submits a report to assign (setup)"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/reports"
+        },
+        "response": {
+          "code": 201,
+          "status": "Created",
+          "responseTime": 27
+        },
+        "assertions": [
+          {
+            "assertion": "201 Created",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T21a2 It went to the least busy officer automatically"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/reports/694ff86d-634d-4f30-bd9c-4c30364d966c/assignments"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 14
+        },
+        "assertions": [
+          {
+            "assertion": "T21: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "AUTOMATIC assignment to the new officer, who has no work yet",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T21b Officer cannot assign reports"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/reports/694ff86d-634d-4f30-bd9c-4c30364d966c/assignments"
+        },
+        "response": {
+          "code": 403,
+          "status": "Forbidden",
+          "responseTime": 9
+        },
+        "assertions": [
+          {
+            "assertion": "T21: 403 Forbidden",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T21c Head cannot choose an officer of another department"
+        },
+        "request": {
+          "method": "PATCH",
+          "path": "/api/reports/694ff86d-634d-4f30-bd9c-4c30364d966c/assign"
+        },
+        "response": {
+          "code": 400,
+          "status": "Bad Request",
+          "responseTime": 14
+        },
+        "assertions": [
+          {
+            "assertion": "T21: 400 Bad Request",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T21d Reassigning without a reason"
+        },
+        "request": {
+          "method": "PATCH",
+          "path": "/api/reports/694ff86d-634d-4f30-bd9c-4c30364d966c/assign"
+        },
+        "response": {
+          "code": 400,
+          "status": "Bad Request",
+          "responseTime": 24
+        },
+        "assertions": [
+          {
+            "assertion": "T21: 400 Bad Request",
+            "passed": true
+          },
+          {
+            "assertion": "Message asks for the reason",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T21e Head reassigns with a reason"
+        },
+        "request": {
+          "method": "PATCH",
+          "path": "/api/reports/694ff86d-634d-4f30-bd9c-4c30364d966c/assign"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 34
+        },
+        "assertions": [
+          {
+            "assertion": "T21: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "REASSIGNMENT",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T21f Both assignments stay in the history"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/reports/694ff86d-634d-4f30-bd9c-4c30364d966c/assignments"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 18
+        },
+        "assertions": [
+          {
+            "assertion": "T21: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Two entries, only the newest is open",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T22a Head moves the report to another department"
+        },
+        "request": {
+          "method": "PATCH",
+          "path": "/api/reports/694ff86d-634d-4f30-bd9c-4c30364d966c/department"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 13
+        },
+        "assertions": [
+          {
+            "assertion": "T22: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Department changed",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T22b The old department has lost access"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/reports/694ff86d-634d-4f30-bd9c-4c30364d966c"
+        },
+        "response": {
+          "code": 403,
+          "status": "Forbidden",
+          "responseTime": 5
+        },
+        "assertions": [
+          {
+            "assertion": "T22: 403 Forbidden",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T22c It waits for the head: other officers of the new department cannot open it"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/reports/694ff86d-634d-4f30-bd9c-4c30364d966c"
+        },
+        "response": {
+          "code": 403,
+          "status": "Forbidden",
+          "responseTime": 9
+        },
+        "assertions": [
+          {
+            "assertion": "T22: 403 Forbidden",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T22c2 The head of the new department can"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/reports/694ff86d-634d-4f30-bd9c-4c30364d966c"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 12
+        },
+        "assertions": [
+          {
+            "assertion": "T22: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "The previous officer was released",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T22d The reporter keeps access, but sees no staff names"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/reports/694ff86d-634d-4f30-bd9c-4c30364d966c"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 10
+        },
+        "assertions": [
+          {
+            "assertion": "T22: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Department is shown, the officer is not",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T23a These steps are in the audit logs"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/audit-logs?limit=50"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 9
+        },
+        "assertions": [
+          {
+            "assertion": "T23: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Reassignment and move are recorded with the role HEAD, the automatic assignment as SYSTEM",
+            "passed": true
+          },
+          {
+            "assertion": "The new account is recorded without its password",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T23b Audit logs of an officer: no entries of other departments"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/audit-logs?limit=50"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 16
+        },
+        "assertions": [
+          {
+            "assertion": "T23: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Only the own department",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T23c There is no way to delete an entry"
+        },
+        "request": {
+          "method": "DELETE",
+          "path": "/api/audit-logs/86b75984-b803-4ab8-8d4d-79a85b465c1a"
+        },
+        "response": {
+          "code": 404,
+          "status": "Not Found",
+          "responseTime": 3
+        },
+        "assertions": [
+          {
+            "assertion": "T23: 404 Not Found (no such route)",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T24a Login as Super Admin"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/auth/login"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 57
+        },
+        "assertions": [
+          {
+            "assertion": "T24: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Role is ADMIN",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T24b Admin creates a department"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/departments"
+        },
+        "response": {
+          "code": 201,
+          "status": "Created",
+          "responseTime": 11
+        },
+        "assertions": [
+          {
+            "assertion": "T24: 201 Created",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T24c Admin creates its head"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/users/heads"
+        },
+        "response": {
+          "code": 201,
+          "status": "Created",
+          "responseTime": 65
+        },
+        "assertions": [
+          {
+            "assertion": "T24: 201 Created",
+            "passed": true
+          },
+          {
+            "assertion": "Role is HEAD",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T24d Admin does not decide on reports"
+        },
+        "request": {
+          "method": "PATCH",
+          "path": "/api/reports/694ff86d-634d-4f30-bd9c-4c30364d966c/status"
+        },
+        "response": {
+          "code": 403,
+          "status": "Forbidden",
+          "responseTime": 5
+        },
+        "assertions": [
+          {
+            "assertion": "T24: 403 Forbidden",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T24e Admin disables the new officer"
+        },
+        "request": {
+          "method": "PATCH",
+          "path": "/api/users/4b12e314-2725-47fd-a47e-69c6a7b12d76/status"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 6
+        },
+        "assertions": [
+          {
+            "assertion": "T24: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Account is disabled",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T24f The old token of a disabled account stops working"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/auth/me"
+        },
+        "response": {
+          "code": 401,
+          "status": "Unauthorized",
+          "responseTime": 5
+        },
+        "assertions": [
+          {
+            "assertion": "T24: 401 Unauthorized",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T24g A disabled account cannot log in"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/auth/login"
+        },
+        "response": {
+          "code": 401,
+          "status": "Unauthorized",
+          "responseTime": 57
+        },
+        "assertions": [
+          {
+            "assertion": "T24: 401 Unauthorized",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T25a Reporter reads the department options"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/departments"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 9
+        },
+        "assertions": [
+          {
+            "assertion": "T25: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "OTHER is offered, and it is the last option",
+            "passed": true
+          },
+          {
+            "assertion": "No workloads or members for reporters",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T25b Report for a chosen department, without indicators"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/reports"
+        },
+        "response": {
+          "code": 201,
+          "status": "Created",
+          "responseTime": 27
+        },
+        "assertions": [
+          {
+            "assertion": "T25: 201 Created",
+            "passed": true
+          },
+          {
+            "assertion": "Chosen department, amount 0, and no officer name for the reporter",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T25c An officer of that department was assigned"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/reports/01556560-f086-4d55-b8e8-b2152e4bd8c9"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 19
+        },
+        "assertions": [
+          {
+            "assertion": "T25: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "One of the two officers of the online department",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T25d Unknown department"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/reports"
+        },
+        "response": {
+          "code": 400,
+          "status": "Bad Request",
+          "responseTime": 8
+        },
+        "assertions": [
+          {
+            "assertion": "T25: 400 Bad Request",
+            "passed": true
+          },
+          {
+            "assertion": "Error body has the standard shape",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T26a Report with department OTHER"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/reports"
+        },
+        "response": {
+          "code": 201,
+          "status": "Created",
+          "responseTime": 18
+        },
+        "assertions": [
+          {
+            "assertion": "T26: 201 Created",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T26b It waits in the head's queue"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/reports/unassigned?limit=50"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 16
+        },
+        "assertions": [
+          {
+            "assertion": "T26: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Listed without an officer",
+            "passed": true
+          },
+          {
+            "assertion": "Paginated",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T26c Officers have no queue"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/reports/unassigned"
+        },
+        "response": {
+          "code": 403,
+          "status": "Forbidden",
+          "responseTime": 9
+        },
+        "assertions": [
+          {
+            "assertion": "T26: 403 Forbidden",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T26d Reporters have no queue"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/reports/unassigned"
+        },
+        "response": {
+          "code": 403,
+          "status": "Forbidden",
+          "responseTime": 4
+        },
+        "assertions": [
+          {
+            "assertion": "T26: 403 Forbidden",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T26e Assigning from OTHER needs a department"
+        },
+        "request": {
+          "method": "PATCH",
+          "path": "/api/reports/09de859b-fef0-4eb1-b120-ca55c466ce25/assign"
+        },
+        "response": {
+          "code": 400,
+          "status": "Bad Request",
+          "responseTime": 9
+        },
+        "assertions": [
+          {
+            "assertion": "T26: 400 Bad Request",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T26f The officer must belong to that department"
+        },
+        "request": {
+          "method": "PATCH",
+          "path": "/api/reports/09de859b-fef0-4eb1-b120-ca55c466ce25/assign"
+        },
+        "response": {
+          "code": 400,
+          "status": "Bad Request",
+          "responseTime": 8
+        },
+        "assertions": [
+          {
+            "assertion": "T26: 400 Bad Request",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T26g Head routes the report"
+        },
+        "request": {
+          "method": "PATCH",
+          "path": "/api/reports/09de859b-fef0-4eb1-b120-ca55c466ce25/assign"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 20
+        },
+        "assertions": [
+          {
+            "assertion": "T26: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Department and officer are set together",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T26h The reporter can no longer change the department"
+        },
+        "request": {
+          "method": "PATCH",
+          "path": "/api/reports/09de859b-fef0-4eb1-b120-ca55c466ce25"
+        },
+        "response": {
+          "code": 409,
+          "status": "Conflict",
+          "responseTime": 5
+        },
+        "assertions": [
+          {
+            "assertion": "T26: 409 Conflict",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T27a Another OTHER report (setup)"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/reports"
+        },
+        "response": {
+          "code": 201,
+          "status": "Created",
+          "responseTime": 14
+        },
+        "assertions": [
+          {
+            "assertion": "201 Created",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T27b Head escalates it"
+        },
+        "request": {
+          "method": "PATCH",
+          "path": "/api/reports/ffc4a8a7-c927-4558-a43a-e98c2bb27bcf/escalate"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 13
+        },
+        "assertions": [
+          {
+            "assertion": "T27: 200 OK",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T27c The head cannot route it any more"
+        },
+        "request": {
+          "method": "PATCH",
+          "path": "/api/reports/ffc4a8a7-c927-4558-a43a-e98c2bb27bcf/assign"
+        },
+        "response": {
+          "code": 403,
+          "status": "Forbidden",
+          "responseTime": 10
+        },
+        "assertions": [
+          {
+            "assertion": "T27: 403 Forbidden",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T27d Admin routes it"
+        },
+        "request": {
+          "method": "PATCH",
+          "path": "/api/reports/ffc4a8a7-c927-4558-a43a-e98c2bb27bcf/assign"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 21
+        },
+        "assertions": [
+          {
+            "assertion": "T27: 200 OK",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T28a SUBMITTED cannot become CLOSED"
+        },
+        "request": {
+          "method": "PATCH",
+          "path": "/api/reports/01556560-f086-4d55-b8e8-b2152e4bd8c9/status"
+        },
+        "response": {
+          "code": 409,
+          "status": "Conflict",
+          "responseTime": 8
+        },
+        "assertions": [
+          {
+            "assertion": "T28: 409 Conflict",
+            "passed": true
+          },
+          {
+            "assertion": "Error body has the standard shape",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T28b SUBMITTED -> UNDER_REVIEW"
+        },
+        "request": {
+          "method": "PATCH",
+          "path": "/api/reports/01556560-f086-4d55-b8e8-b2152e4bd8c9/status"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 24
+        },
+        "assertions": [
+          {
+            "assertion": "T28: 200 OK",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T28c The reporter cannot edit it now"
+        },
+        "request": {
+          "method": "PATCH",
+          "path": "/api/reports/01556560-f086-4d55-b8e8-b2152e4bd8c9"
+        },
+        "response": {
+          "code": 409,
+          "status": "Conflict",
+          "responseTime": 7
+        },
+        "assertions": [
+          {
+            "assertion": "T28: 409 Conflict",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T28d The reporter cannot withdraw it now"
+        },
+        "request": {
+          "method": "DELETE",
+          "path": "/api/reports/01556560-f086-4d55-b8e8-b2152e4bd8c9"
+        },
+        "response": {
+          "code": 409,
+          "status": "Conflict",
+          "responseTime": 7
+        },
+        "assertions": [
+          {
+            "assertion": "T28: 409 Conflict",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T28e Rejecting needs a reason"
+        },
+        "request": {
+          "method": "PATCH",
+          "path": "/api/reports/01556560-f086-4d55-b8e8-b2152e4bd8c9/status"
+        },
+        "response": {
+          "code": 400,
+          "status": "Bad Request",
+          "responseTime": 16
+        },
+        "assertions": [
+          {
+            "assertion": "T28: 400 Bad Request",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T28f UNDER_REVIEW -> REJECTED with a reason"
+        },
+        "request": {
+          "method": "PATCH",
+          "path": "/api/reports/01556560-f086-4d55-b8e8-b2152e4bd8c9/status"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 24
+        },
+        "assertions": [
+          {
+            "assertion": "T28: 200 OK",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T29a The reporter follows the timeline"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/reports/01556560-f086-4d55-b8e8-b2152e4bd8c9/timeline"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 5
+        },
+        "assertions": [
+          {
+            "assertion": "T29: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Shows the reason, but no officer",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T29b Timeline of somebody else's report"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/reports/677de963-0908-4ea1-b127-10429303da15/timeline"
+        },
+        "response": {
+          "code": 403,
+          "status": "Forbidden",
+          "responseTime": 8
+        },
+        "assertions": [
+          {
+            "assertion": "T29: 403 Forbidden",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T29c Reporter dashboard"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/dashboard/summary"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 29
+        },
+        "assertions": [
+          {
+            "assertion": "T29: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "All statistics, taken from the own reports",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T30a Dashboard of an officer"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/dashboard/summary"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 24
+        },
+        "assertions": [
+          {
+            "assertion": "T30: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "All numbers of the own work, and they add up",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T30b The list of assigned reports has the same total"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/reports?assignedOfficerId=9af5963e-0271-460f-b460-da899e464e75&limit=1"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 26
+        },
+        "assertions": [
+          {
+            "assertion": "T30: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Same number as on the dashboard",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T30c A colleague cannot open a report that is not theirs"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/reports/161723e5-2711-4e5b-adee-5abaa7050717"
+        },
+        "response": {
+          "code": 403,
+          "status": "Forbidden",
+          "responseTime": 11
+        },
+        "assertions": [
+          {
+            "assertion": "T30: 403 Forbidden",
+            "passed": true
+          },
+          {
+            "assertion": "Error body has the standard shape",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T31a Officer writes an internal note"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/reports/161723e5-2711-4e5b-adee-5abaa7050717/notes"
+        },
+        "response": {
+          "code": 201,
+          "status": "Created",
+          "responseTime": 14
+        },
+        "assertions": [
+          {
+            "assertion": "T31: 201 Created",
+            "passed": true
+          },
+          {
+            "assertion": "Has author and time",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T31b The reporter cannot read notes"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/reports/161723e5-2711-4e5b-adee-5abaa7050717/notes"
+        },
+        "response": {
+          "code": 403,
+          "status": "Forbidden",
+          "responseTime": 2
+        },
+        "assertions": [
+          {
+            "assertion": "T31: 403 Forbidden",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T31c The report of the reporter does not mention them"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/reports/161723e5-2711-4e5b-adee-5abaa7050717"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 11
+        },
+        "assertions": [
+          {
+            "assertion": "T31: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "No trace of the note",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T31d The audit log says that there is a note, not what it says"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/audit-logs?entityId=161723e5-2711-4e5b-adee-5abaa7050717"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 10
+        },
+        "assertions": [
+          {
+            "assertion": "T31: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Recorded without the text",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T32a Similar reports with score and reasons"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/reports/161723e5-2711-4e5b-adee-5abaa7050717/matches"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 28
+        },
+        "assertions": [
+          {
+            "assertion": "T32: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Score, reasons, shared details, status and date of the earlier report",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T32b Look at the related report"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/reports/161723e5-2711-4e5b-adee-5abaa7050717/matches/792bbb5f-258f-46ab-9135-940ce85ab131"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 19
+        },
+        "assertions": [
+          {
+            "assertion": "T32: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "What was reported, but not by whom",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T33a Officer asks the head for a decision"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/reports/161723e5-2711-4e5b-adee-5abaa7050717/head-review"
+        },
+        "response": {
+          "code": 201,
+          "status": "Created",
+          "responseTime": 8
+        },
+        "assertions": [
+          {
+            "assertion": "T33: 201 Created",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T33b Asking twice"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/reports/161723e5-2711-4e5b-adee-5abaa7050717/head-review"
+        },
+        "response": {
+          "code": 409,
+          "status": "Conflict",
+          "responseTime": 8
+        },
+        "assertions": [
+          {
+            "assertion": "T33: 409 Conflict",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T33c The head finds it"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/reports?headReview=true&limit=50"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 16
+        },
+        "assertions": [
+          {
+            "assertion": "T33: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "In the list of questions",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T33d Officers cannot answer"
+        },
+        "request": {
+          "method": "PATCH",
+          "path": "/api/reports/161723e5-2711-4e5b-adee-5abaa7050717/head-review"
+        },
+        "response": {
+          "code": 403,
+          "status": "Forbidden",
+          "responseTime": 11
+        },
+        "assertions": [
+          {
+            "assertion": "T33: 403 Forbidden",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T33e The head answers"
+        },
+        "request": {
+          "method": "PATCH",
+          "path": "/api/reports/161723e5-2711-4e5b-adee-5abaa7050717/head-review"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 18
+        },
+        "assertions": [
+          {
+            "assertion": "T33: 200 OK",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T34a First report for a case (setup)"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/reports"
+        },
+        "response": {
+          "code": 201,
+          "status": "Created",
+          "responseTime": 30
+        },
+        "assertions": [
+          {
+            "assertion": "201 Created",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T34b Second report for a case (setup)"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/reports"
+        },
+        "response": {
+          "code": 201,
+          "status": "Created",
+          "responseTime": 25
+        },
+        "assertions": [
+          {
+            "assertion": "201 Created",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T34c One report that is already in a case: nothing is created"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/cases"
+        },
+        "response": {
+          "code": 409,
+          "status": "Conflict",
+          "responseTime": 19
+        },
+        "assertions": [
+          {
+            "assertion": "T34: 409 Conflict",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T34d Create a case from two reports"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/cases"
+        },
+        "response": {
+          "code": 201,
+          "status": "Created",
+          "responseTime": 23
+        },
+        "assertions": [
+          {
+            "assertion": "T34: 201 Created",
+            "passed": true
+          },
+          {
+            "assertion": "Both reports linked, losses added up",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T34e Note on the case"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/cases/850f20f6-32eb-49e0-bcf8-2919a3556425/notes"
+        },
+        "response": {
+          "code": 201,
+          "status": "Created",
+          "responseTime": 7
+        },
+        "assertions": [
+          {
+            "assertion": "T34: 201 Created",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T34f Unlink one report"
+        },
+        "request": {
+          "method": "DELETE",
+          "path": "/api/cases/850f20f6-32eb-49e0-bcf8-2919a3556425/reports/1d266210-60e5-4127-bcc8-4b664cd4894b"
+        },
+        "response": {
+          "code": 204,
+          "status": "No Content",
+          "responseTime": 12
+        },
+        "assertions": [
+          {
+            "assertion": "T34: 204 No Content",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T34g It is under review again"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/reports/1d266210-60e5-4127-bcc8-4b664cd4894b"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 18
+        },
+        "assertions": [
+          {
+            "assertion": "T34: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "UNDER_REVIEW, without a case",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T34h OPEN -> INVESTIGATING"
+        },
+        "request": {
+          "method": "PATCH",
+          "path": "/api/cases/850f20f6-32eb-49e0-bcf8-2919a3556425"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 18
+        },
+        "assertions": [
+          {
+            "assertion": "T34: 200 OK",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T34i INVESTIGATING -> RESOLVED"
+        },
+        "request": {
+          "method": "PATCH",
+          "path": "/api/cases/850f20f6-32eb-49e0-bcf8-2919a3556425"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 18
+        },
+        "assertions": [
+          {
+            "assertion": "T34: 200 OK",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T34j RESOLVED -> CLOSED, with timeline"
+        },
+        "request": {
+          "method": "PATCH",
+          "path": "/api/cases/850f20f6-32eb-49e0-bcf8-2919a3556425"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 24
+        },
+        "assertions": [
+          {
+            "assertion": "T34: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Every step in order",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T34k The report in the case was closed with it"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/reports/f19e1c62-c817-4256-9365-aa6350b1f9c7"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 12
+        },
+        "assertions": [
+          {
+            "assertion": "T34: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "CLOSED with a date",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T34l A closed case stays closed"
+        },
+        "request": {
+          "method": "PATCH",
+          "path": "/api/cases/850f20f6-32eb-49e0-bcf8-2919a3556425"
+        },
+        "response": {
+          "code": 409,
+          "status": "Conflict",
+          "responseTime": 12
+        },
+        "assertions": [
+          {
+            "assertion": "T34: 409 Conflict",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T34m A closed case cannot be deleted"
+        },
+        "request": {
+          "method": "DELETE",
+          "path": "/api/cases/850f20f6-32eb-49e0-bcf8-2919a3556425"
+        },
+        "response": {
+          "code": 409,
+          "status": "Conflict",
+          "responseTime": 13
+        },
+        "assertions": [
+          {
+            "assertion": "T34: 409 Conflict",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T35a Details that appear in three or more reports"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/indicators/repeated"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 18
+        },
+        "assertions": [
+          {
+            "assertion": "T35: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Three or more reports, highlighted, masked",
+            "passed": true
+          },
+          {
+            "assertion": "Paginated",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T35b Search by a number in another notation"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/indicators?search=0333-5550404&type=PHONE"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 6
+        },
+        "assertions": [
+          {
+            "assertion": "T35: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Found, but masked",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T35c Details for somebody who works with it"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/indicators/f2bfc436-7468-4137-bd2d-d897aef39c85"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 11
+        },
+        "assertions": [
+          {
+            "assertion": "T35: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Full, normalised value",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T35d Related reports"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/indicators/f2bfc436-7468-4137-bd2d-d897aef39c85/reports?limit=5"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 21
+        },
+        "assertions": [
+          {
+            "assertion": "T35: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "One entry per report",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T35e Related cases"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/indicators/f2bfc436-7468-4137-bd2d-d897aef39c85/cases"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 13
+        },
+        "assertions": [
+          {
+            "assertion": "T35: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Includes a case number",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T35f Choose a risk level"
+        },
+        "request": {
+          "method": "PATCH",
+          "path": "/api/indicators/f2bfc436-7468-4137-bd2d-d897aef39c85"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 10
+        },
+        "assertions": [
+          {
+            "assertion": "T35: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Set by hand",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T35g Back to the automatic level"
+        },
+        "request": {
+          "method": "PATCH",
+          "path": "/api/indicators/f2bfc436-7468-4137-bd2d-d897aef39c85"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 10
+        },
+        "assertions": [
+          {
+            "assertion": "T35: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Three or more reports are HIGH",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T35h Reporters have no access"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/indicators"
+        },
+        "response": {
+          "code": 403,
+          "status": "Forbidden",
+          "responseTime": 3
+        },
+        "assertions": [
+          {
+            "assertion": "T35: 403 Forbidden",
+            "passed": true
+          },
+          {
+            "assertion": "Error body has the standard shape",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T35i Unknown indicator"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/indicators/00000000-0000-4000-8000-000000000000"
+        },
+        "response": {
+          "code": 404,
+          "status": "Not Found",
+          "responseTime": 9
+        },
+        "assertions": [
+          {
+            "assertion": "T35: 404 Not Found",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T36a Departments of the head (setup)"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/departments"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 15
+        },
+        "assertions": [
+          {
+            "assertion": "T36: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Numbers only for the own departments",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T36b Head creates an officer"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/officers"
+        },
+        "response": {
+          "code": 201,
+          "status": "Created",
+          "responseTime": 70
+        },
+        "assertions": [
+          {
+            "assertion": "T36: 201 Created",
+            "passed": true
+          },
+          {
+            "assertion": "Name, email, department, status and date, but no password",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T36c Not for a department of another head"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/officers"
+        },
+        "response": {
+          "code": 403,
+          "status": "Forbidden",
+          "responseTime": 9
+        },
+        "assertions": [
+          {
+            "assertion": "T36: 403 Forbidden",
+            "passed": true
+          },
+          {
+            "assertion": "Error body has the standard shape",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T36d An officer cannot be created as head or admin"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/officers"
+        },
+        "response": {
+          "code": 400,
+          "status": "Bad Request",
+          "responseTime": 6
+        },
+        "assertions": [
+          {
+            "assertion": "T36: 400 Bad Request",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T36e Officers with workload and results"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/officers?sort=-workload&limit=50"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 10
+        },
+        "assertions": [
+          {
+            "assertion": "T36: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Busiest first, with all numbers",
+            "passed": true
+          },
+          {
+            "assertion": "Contains the new officer",
+            "passed": true
+          },
+          {
+            "assertion": "Paginated",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T36f Change the name and set a new password"
+        },
+        "request": {
+          "method": "PATCH",
+          "path": "/api/officers/91e03737-2654-4681-a0d3-a308fed3a024"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 64
+        },
+        "assertions": [
+          {
+            "assertion": "T36: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "New name",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T36g The old password does not work any more"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/auth/login"
+        },
+        "response": {
+          "code": 401,
+          "status": "Unauthorized",
+          "responseTime": 57
+        },
+        "assertions": [
+          {
+            "assertion": "T36: 401 Unauthorized",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T36h The new password works"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/auth/login"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 63
+        },
+        "assertions": [
+          {
+            "assertion": "T36: 200 OK",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T36i Assign the officer to two departments"
+        },
+        "request": {
+          "method": "PATCH",
+          "path": "/api/officers/91e03737-2654-4681-a0d3-a308fed3a024"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 13
+        },
+        "assertions": [
+          {
+            "assertion": "T36: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Works in both",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T36j Officers cannot manage officers"
+        },
+        "request": {
+          "method": "PATCH",
+          "path": "/api/officers/91e03737-2654-4681-a0d3-a308fed3a024"
+        },
+        "response": {
+          "code": 403,
+          "status": "Forbidden",
+          "responseTime": 2
+        },
+        "assertions": [
+          {
+            "assertion": "T36: 403 Forbidden",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T36k Deactivate the officer"
+        },
+        "request": {
+          "method": "PATCH",
+          "path": "/api/officers/91e03737-2654-4681-a0d3-a308fed3a024/status"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 11
+        },
+        "assertions": [
+          {
+            "assertion": "T36: 200 OK",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T36l The session ends at once"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/auth/me"
+        },
+        "response": {
+          "code": 401,
+          "status": "Unauthorized",
+          "responseTime": 3
+        },
+        "assertions": [
+          {
+            "assertion": "T36: 401 Unauthorized",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T36m Unknown officer"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/officers/00000000-0000-4000-8000-000000000000"
+        },
+        "response": {
+          "code": 404,
+          "status": "Not Found",
+          "responseTime": 11
+        },
+        "assertions": [
+          {
+            "assertion": "T36: 404 Not Found",
+            "passed": true
+          },
+          {
+            "assertion": "Error body has the standard shape",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T36n Without a token"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/officers"
+        },
+        "response": {
+          "code": 401,
+          "status": "Unauthorized",
+          "responseTime": 5
+        },
+        "assertions": [
+          {
+            "assertion": "T36: 401 Unauthorized",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T37a An officer reads the own results"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/officers/9af5963e-0271-460f-b460-da899e464e75/performance"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 15
+        },
+        "assertions": [
+          {
+            "assertion": "T37: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "All numbers, and they add up",
+            "passed": true
+          },
+          {
+            "assertion": "Rejected reports are not successes",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T37b Not those of a colleague"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/officers/c038b0f7-2ca4-4618-a66f-5a071e680b00/performance"
+        },
+        "response": {
+          "code": 403,
+          "status": "Forbidden",
+          "responseTime": 4
+        },
+        "assertions": [
+          {
+            "assertion": "T37: 403 Forbidden",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T37c The head reads them"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/officers/c038b0f7-2ca4-4618-a66f-5a071e680b00/performance?departmentId=376e00c4-d935-438e-a175-768c44f6b32a"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 7
+        },
+        "assertions": [
+          {
+            "assertion": "T37: 200 OK",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T37d The list of reports has the same total"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/departments/376e00c4-d935-438e-a175-768c44f6b32a/reports?assignedOfficerId=c038b0f7-2ca4-4618-a66f-5a071e680b00&limit=1"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 11
+        },
+        "assertions": [
+          {
+            "assertion": "T37: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Same number",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T38a Officers of a department"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/departments/376e00c4-d935-438e-a175-768c44f6b32a/officers?isActive=true"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 7
+        },
+        "assertions": [
+          {
+            "assertion": "T38: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Only active officers of this department",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T38b Workload of a department"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/departments/376e00c4-d935-438e-a175-768c44f6b32a/workload"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 7
+        },
+        "assertions": [
+          {
+            "assertion": "T38: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Officers and waiting reports together are the total",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T38c Not for officers"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/departments/376e00c4-d935-438e-a175-768c44f6b32a/workload"
+        },
+        "response": {
+          "code": 403,
+          "status": "Forbidden",
+          "responseTime": 3
+        },
+        "assertions": [
+          {
+            "assertion": "T38: 403 Forbidden",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T38d Not for heads of other departments"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/departments/c4921a04-8fd1-401f-b5f3-6a31187cf62d/workload"
+        },
+        "response": {
+          "code": 403,
+          "status": "Forbidden",
+          "responseTime": 4
+        },
+        "assertions": [
+          {
+            "assertion": "T38: 403 Forbidden",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T39a Reports per month"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/analytics/reports?period=MONTH"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 7
+        },
+        "assertions": [
+          {
+            "assertion": "T39: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Every breakdown has the same total",
+            "passed": true
+          },
+          {
+            "assertion": "Months without gaps",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T39b The list of reports has the same total"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/reports?limit=1"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 9
+        },
+        "assertions": [
+          {
+            "assertion": "T39: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Same number",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T39c Filters: one department, two statuses, one year"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/analytics/reports?departmentId=376e00c4-d935-438e-a175-768c44f6b32a&reportStatus=CLOSED,REJECTED&from=2026-01-01&to=2026-12-31"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 7
+        },
+        "assertions": [
+          {
+            "assertion": "T39: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Only finished reports of this department",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T39d Cases by severity"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/analytics/cases"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 12
+        },
+        "assertions": [
+          {
+            "assertion": "T39: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "All four levels, and they add up",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T39e Departments compared"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/analytics/departments"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 6
+        },
+        "assertions": [
+          {
+            "assertion": "T39: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Not the ones of other heads",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T39f Workload per officer"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/analytics/officers?limit=5"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 7
+        },
+        "assertions": [
+          {
+            "assertion": "T39: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "At most 5, paginated",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T39g Repeated details"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/analytics/indicators?limit=5"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 6
+        },
+        "assertions": [
+          {
+            "assertion": "T39: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "In at least two reports, and phone numbers are masked",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T39h Loss per scam type"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/analytics/losses"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 5
+        },
+        "assertions": [
+          {
+            "assertion": "T39: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Adds up",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T39i A day that does not exist"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/analytics/reports?from=2026-02-30"
+        },
+        "response": {
+          "code": 400,
+          "status": "Bad Request",
+          "responseTime": 6
+        },
+        "assertions": [
+          {
+            "assertion": "T39: 400 Bad Request",
+            "passed": true
+          },
+          {
+            "assertion": "Error body has the standard shape",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T39j Department of another head"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/analytics/reports?departmentId=c4921a04-8fd1-401f-b5f3-6a31187cf62d"
+        },
+        "response": {
+          "code": 403,
+          "status": "Forbidden",
+          "responseTime": 11
+        },
+        "assertions": [
+          {
+            "assertion": "T39: 403 Forbidden",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T39k Officers get no comparison of departments"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/analytics/departments"
+        },
+        "response": {
+          "code": 403,
+          "status": "Forbidden",
+          "responseTime": 4
+        },
+        "assertions": [
+          {
+            "assertion": "T39: 403 Forbidden",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T39l Officers see their own part"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/analytics/reports?officerId=9af5963e-0271-460f-b460-da899e464e75"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 11
+        },
+        "assertions": [
+          {
+            "assertion": "T39: 200 OK",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T39m Reporters get no analytics"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/analytics/reports"
+        },
+        "response": {
+          "code": 403,
+          "status": "Forbidden",
+          "responseTime": 8
+        },
+        "assertions": [
+          {
+            "assertion": "T39: 403 Forbidden",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T39n Dashboard of the head"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/dashboard/summary"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 66
+        },
+        "assertions": [
+          {
+            "assertion": "T39: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "The same numbers as in the analytics",
+            "passed": true
+          },
+          {
+            "assertion": "Nothing about the whole system",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T40a Heads cannot see the heads"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/heads"
+        },
+        "response": {
+          "code": 403,
+          "status": "Forbidden",
+          "responseTime": 14
+        },
+        "assertions": [
+          {
+            "assertion": "T40: 403 Forbidden",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T40b Admin login (setup)"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/auth/login"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 62
+        },
+        "assertions": [
+          {
+            "assertion": "200 OK",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T40c Admin creates a department"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/departments"
+        },
+        "response": {
+          "code": 201,
+          "status": "Created",
+          "responseTime": 14
+        },
+        "assertions": [
+          {
+            "assertion": "T40: 201 Created",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T40d Admin creates a head for it"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/heads"
+        },
+        "response": {
+          "code": 201,
+          "status": "Created",
+          "responseTime": 64
+        },
+        "assertions": [
+          {
+            "assertion": "T40: 201 Created",
+            "passed": true
+          },
+          {
+            "assertion": "Heads the department",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T40e What the head is responsible for"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/heads/6f04f252-1824-40d5-8674-e97d66a55b96"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 15
+        },
+        "assertions": [
+          {
+            "assertion": "T40: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Department with its numbers",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T40f Give the head a second department"
+        },
+        "request": {
+          "method": "PATCH",
+          "path": "/api/heads/6f04f252-1824-40d5-8674-e97d66a55b96"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 19
+        },
+        "assertions": [
+          {
+            "assertion": "T40: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Heads both",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T40g Deactivate the head"
+        },
+        "request": {
+          "method": "PATCH",
+          "path": "/api/heads/6f04f252-1824-40d5-8674-e97d66a55b96/status"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 10
+        },
+        "assertions": [
+          {
+            "assertion": "T40: 200 OK",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T40h A department that was used is not deleted"
+        },
+        "request": {
+          "method": "DELETE",
+          "path": "/api/departments/19338e52-1173-4575-a7f8-918bb7c47b28"
+        },
+        "response": {
+          "code": 409,
+          "status": "Conflict",
+          "responseTime": 11
+        },
+        "assertions": [
+          {
+            "assertion": "T40: 409 Conflict",
+            "passed": true
+          },
+          {
+            "assertion": "Says why",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T40i It can be deactivated"
+        },
+        "request": {
+          "method": "PATCH",
+          "path": "/api/departments/19338e52-1173-4575-a7f8-918bb7c47b28"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 13
+        },
+        "assertions": [
+          {
+            "assertion": "T40: 200 OK",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T40j A department created by mistake (setup)"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/departments"
+        },
+        "response": {
+          "code": 201,
+          "status": "Created",
+          "responseTime": 6
+        },
+        "assertions": [
+          {
+            "assertion": "201 Created",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T40k It can be deleted"
+        },
+        "request": {
+          "method": "DELETE",
+          "path": "/api/departments/a03f5cdf-6f43-47fa-9eb8-b45cbf7236cc"
+        },
+        "response": {
+          "code": 204,
+          "status": "No Content",
+          "responseTime": 6
+        },
+        "assertions": [
+          {
+            "assertion": "T40: 204 No Content",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T40l Heads cannot delete departments"
+        },
+        "request": {
+          "method": "DELETE",
+          "path": "/api/departments/c4921a04-8fd1-401f-b5f3-6a31187cf62d"
+        },
+        "response": {
+          "code": 403,
+          "status": "Forbidden",
+          "responseTime": 7
+        },
+        "assertions": [
+          {
+            "assertion": "T40: 403 Forbidden",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T40m Admins do not create officers"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/officers"
+        },
+        "response": {
+          "code": 403,
+          "status": "Forbidden",
+          "responseTime": 5
+        },
+        "assertions": [
+          {
+            "assertion": "T40: 403 Forbidden",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T40n Dashboard of the whole system"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/dashboard/summary"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 64
+        },
+        "assertions": [
+          {
+            "assertion": "T40: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "People, departments, cases and reports",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T40o Global analytics"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/analytics/departments"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 42
+        },
+        "assertions": [
+          {
+            "assertion": "T40: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "All departments",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T41a The head finds the account changes"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/audit-logs?entityId=91e03737-2654-4681-a0d3-a308fed3a024"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 14
+        },
+        "assertions": [
+          {
+            "assertion": "T41: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Creation, new name and password, and deactivation",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T41b Officers do not see them"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/audit-logs?entityId=91e03737-2654-4681-a0d3-a308fed3a024"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 7
+        },
+        "assertions": [
+          {
+            "assertion": "T41: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Empty for them",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T41c The log of a deleted department stays"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/audit-logs?entityId=a03f5cdf-6f43-47fa-9eb8-b45cbf7236cc"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 6
+        },
+        "assertions": [
+          {
+            "assertion": "T41: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Created and deleted",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T41d Nobody can delete entries"
+        },
+        "request": {
+          "method": "DELETE",
+          "path": "/api/audit-logs/00000000-0000-4000-8000-000000000000"
+        },
+        "response": {
+          "code": 404,
+          "status": "Not Found",
+          "responseTime": 3
+        },
+        "assertions": [
+          {
+            "assertion": "T41: 404 Not Found",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T42 Admin creates a department (setup)"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/departments"
+        },
+        "response": {
+          "code": 201,
+          "status": "Created",
+          "responseTime": 17
+        },
+        "assertions": [
+          {
+            "assertion": "T42: 201 Created",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T42 Admin creates its head (setup)"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/heads"
+        },
+        "response": {
+          "code": 201,
+          "status": "Created",
+          "responseTime": 71
+        },
+        "assertions": [
+          {
+            "assertion": "T42: 201 Created",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T42 The head logs in (setup)"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/auth/login"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 64
+        },
+        "assertions": [
+          {
+            "assertion": "T42: 200 OK",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T42 Head creates officer A (setup)"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/officers"
+        },
+        "response": {
+          "code": 201,
+          "status": "Created",
+          "responseTime": 70
+        },
+        "assertions": [
+          {
+            "assertion": "T42: 201 Created",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T42 Head creates officer B (setup)"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/officers"
+        },
+        "response": {
+          "code": 201,
+          "status": "Created",
+          "responseTime": 72
+        },
+        "assertions": [
+          {
+            "assertion": "T42: 201 Created",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T42 Reporter submits report 1"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/reports"
+        },
+        "response": {
+          "code": 201,
+          "status": "Created",
+          "responseTime": 48
+        },
+        "assertions": [
+          {
+            "assertion": "T42: 201 Created",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T42 Reporter submits report 2"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/reports"
+        },
+        "response": {
+          "code": 201,
+          "status": "Created",
+          "responseTime": 52
+        },
+        "assertions": [
+          {
+            "assertion": "T42: 201 Created",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T42 Equal workload: each officer got one"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/departments/062b5653-95aa-45c7-9c8b-527c6c0ae241/workload"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 21
+        },
+        "assertions": [
+          {
+            "assertion": "T42: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "One report each, not two for the same officer",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T43a Who has the first report? (setup)"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/reports/5e9a97bc-815f-4f44-996b-dbe89dc8fd26"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 20
+        },
+        "assertions": [
+          {
+            "assertion": "T43: 200 OK",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T43b That report is finished"
+        },
+        "request": {
+          "method": "PATCH",
+          "path": "/api/reports/5e9a97bc-815f-4f44-996b-dbe89dc8fd26/status"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 22
+        },
+        "assertions": [
+          {
+            "assertion": "T43: 200 OK",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T42 Reporter submits report 3"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/reports"
+        },
+        "response": {
+          "code": 201,
+          "status": "Created",
+          "responseTime": 43
+        },
+        "assertions": [
+          {
+            "assertion": "T42: 201 Created",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T43c Least workload: the officer without open work got it"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/reports/e525e987-26e2-4d58-a11b-d3da3cbb99c2"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 17
+        },
+        "assertions": [
+          {
+            "assertion": "T43: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Assigned to the officer with workload 0",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T44a Six reports at the same moment"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/departments/062b5653-95aa-45c7-9c8b-527c6c0ae241/workload"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 8
+        },
+        "assertions": [
+          {
+            "assertion": "T44: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "All six were accepted",
+            "passed": true
+          },
+          {
+            "assertion": "Spread evenly: 1 + 1 + 6 reports are 4 for each officer",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T44b Two people assign the same report at the same moment"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/reports/e525e987-26e2-4d58-a11b-d3da3cbb99c2/assignments"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 6
+        },
+        "assertions": [
+          {
+            "assertion": "T44: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Each answer is 200, or 409 because the officer already had the report",
+            "passed": true
+          },
+          {
+            "assertion": "One officer at the end, and every earlier assignment is closed",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T45a Investigation actions of all own cases"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/actions?limit=50"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 9
+        },
+        "assertions": [
+          {
+            "assertion": "T45: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "With case, department and who recorded it",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T45b Only pending ones"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/actions?status=PENDING"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 7
+        },
+        "assertions": [
+          {
+            "assertion": "T45: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Filter works",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T45c Reporters have no access"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/actions"
+        },
+        "response": {
+          "code": 403,
+          "status": "Forbidden",
+          "responseTime": 3
+        },
+        "assertions": [
+          {
+            "assertion": "T45: 403 Forbidden",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T45d Another department sees none of them"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/actions"
+        },
+        "response": {
+          "code": 200,
+          "status": "OK",
+          "responseTime": 6
+        },
+        "assertions": [
+          {
+            "assertion": "T45: 200 OK",
+            "passed": true
+          },
+          {
+            "assertion": "Empty",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T16a Reporter logs out"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/api/auth/logout"
+        },
+        "response": {
+          "code": 204,
+          "status": "No Content",
+          "responseTime": 4
+        },
+        "assertions": [
+          {
+            "assertion": "T16 logout: 204 No Content",
+            "passed": true
+          }
+        ]
+      },
+      {
+        "item": {
+          "name": "T16b Reusing the old token is rejected"
+        },
+        "request": {
+          "method": "GET",
+          "path": "/api/auth/me"
+        },
+        "response": {
+          "code": 401,
+          "status": "Unauthorized",
+          "responseTime": 3
+        },
+        "assertions": [
+          {
+            "assertion": "T16: 401 after logout",
+            "passed": true
+          },
+          {
+            "assertion": "Token reported as revoked",
+            "passed": true
+          }
+        ]
+      }
+    ]
+  }
+}

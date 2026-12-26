@@ -1,0 +1,1063 @@
+(node:17840) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(Use `node --trace-deprecation ...` to show where the warning was created)
+newman
+
+SRTD - Scam-Report Triage Desk API
+
+□ 0. Setup
+└ API health check
+  GET http://localhost:3101/api/health [200 OK, 751B, 42ms]
+  √  API is up (200)
+  √  Database is up
+
+□ 1. Auth
+└ T01 Register reporter with valid data
+  POST http://localhost:3101/api/auth/register [201 Created, 1.23kB, 113ms]
+  √  T01: 201 Created
+  √  Returns a token and a REPORTER user
+  √  Password hash is never returned
+
+└ T02 Register with invalid email and short password
+  POST http://localhost:3101/api/auth/register [400 Bad Request, 1.04kB, 6ms]
+  √  T02: 400 Bad Request
+  √  Field messages are returned as an array
+  √  Error body has the standard shape
+
+└ T03 Login as reporter
+  POST http://localhost:3101/api/auth/login [200 OK, 1.21kB, 65ms]
+  √  T03: 200 OK
+  √  Token stored in reporterToken
+  √  Role is REPORTER
+
+└ T03b Login as officer (setup)
+  POST http://localhost:3101/api/auth/login [200 OK, 1.62kB, 73ms]
+  √  200 OK
+  √  Token stored in officerToken; role is OFFICER
+
+└ T03c Login as the second officer of the general department (setup)
+  POST http://localhost:3101/api/auth/login [200 OK, 1.35kB, 62ms]
+  √  200 OK
+  √  Works in one department
+
+└ T03d Login as department head (setup)
+  POST http://localhost:3101/api/auth/login [200 OK, 1.6kB, 67ms]
+  √  200 OK
+
+└ T04 Login with wrong password
+  POST http://localhost:3101/api/auth/login [401 Unauthorized, 890B, 64ms]
+  √  T04: 401 Unauthorized
+  √  Generic message (no user enumeration)
+  √  Error body has the standard shape
+
+□ 2. Reports
+└ Get scam types (setup)
+  GET http://localhost:3101/api/scam-types [200 OK, 3.43kB, 8ms]
+  √  200 OK
+  √  Reporter sees active types only, without report counts
+
+└ T05a Create report reusing a seeded phone number
+  POST http://localhost:3101/api/reports [201 Created, 1.84kB, 97ms]
+  √  T05 create: 201 Created
+  √  Reference number generated (SRD-YYYY-NNNNNN)
+  √  Phone was normalised and masked
+  √  Reporter response hides officer-only match fields
+
+└ T05b1 Which officer got it? (setup)
+  GET http://localhost:3101/api/reports/593a3d97-0e05-41de-8e04-1f2b236cf006 [200 OK, 2.51kB, 81ms]
+  √  200 OK
+  √  Assigned to one of the two demo officers
+
+└ T05b Officer sees the report flagged (matchScore >= 50)
+  GET http://localhost:3101/api/reports/593a3d97-0e05-41de-8e04-1f2b236cf006 [200 OK, 2.51kB, 55ms]
+  √  200 OK
+  √  T05: flagged true, matchScore 50 or more
+
+└ T05c Reporter reads own report
+  GET http://localhost:3101/api/reports/593a3d97-0e05-41de-8e04-1f2b236cf006 [200 OK, 1.83kB, 38ms]
+  √  T05 read: 200 OK
+  √  Status is SUBMITTED and editable
+
+└ T05d Reporter edits the title
+  PATCH http://localhost:3101/api/reports/593a3d97-0e05-41de-8e04-1f2b236cf006 [200 OK, 1.94kB, 28ms]
+  √  T05 edit: 200 OK
+  √  Title updated
+
+└ T05e Reporter tries to set status (mass assignment) -> 400
+  PATCH http://localhost:3101/api/reports/593a3d97-0e05-41de-8e04-1f2b236cf006 [400 Bad Request, 933B, 6ms]
+  √  Unknown/forbidden field rejected with 400
+  √  Message names the property
+
+└ T05f Reporter withdraws the report
+  DELETE http://localhost:3101/api/reports/593a3d97-0e05-41de-8e04-1f2b236cf006 [204 No Content, 637B, 11ms]
+  √  T05 withdraw: 204 No Content
+
+└ T06 Create report with future date and negative amount
+  POST http://localhost:3101/api/reports [400 Bad Request, 930B, 11ms]
+  √  T06: 400 Bad Request
+  √  Explains both problems
+  √  Error body has the standard shape
+
+□ 3. Security
+└ T07 GET /reports with no token
+  GET http://localhost:3101/api/reports [401 Unauthorized, 884B, 5ms]
+  √  T07: 401 Unauthorized
+  √  Error body has the standard shape
+
+└ T08a GET /reports with a tampered token
+  GET http://localhost:3101/api/reports [401 Unauthorized, 877B, 6ms]
+  √  T08: 401 for a tampered token
+  √  Message says the token is invalid
+
+└ T08b GET /reports with an expired token
+  GET http://localhost:3101/api/reports [401 Unauthorized, 881B, 4ms]
+  √  T08: 401 for an expired token
+  √  Message mentions expiry (or an invalid signature if ciJwtSecret differs)
+
+└ Find another reporter's report (setup)
+  GET http://localhost:3101/api/reports?limit=50&sort=referenceNo [200 OK, 15.42kB, 19ms]
+  √  200 OK
+  √  Found a report owned by someone else
+
+└ T09 Reporter requests another reporter's report
+  GET http://localhost:3101/api/reports/677de963-0908-4ea1-b127-10429303da15 [403 Forbidden, 931B, 11ms]
+  √  T09: 403 Forbidden
+  √  Error body has the standard shape
+
+└ T10 Reporter requests GET /audit-logs
+  GET http://localhost:3101/api/audit-logs [403 Forbidden, 910B, 7ms]
+  √  T10: 403 Forbidden
+  √  Error body has the standard shape
+
+└ T11a Officer reads audit count (before)
+  GET http://localhost:3101/api/audit-logs?limit=1 [200 OK, 1.27kB, 19ms]
+  √  200 OK
+
+└ T11b Officer reads case count (before)
+  GET http://localhost:3101/api/cases?limit=1 [200 OK, 1.27kB, 12ms]
+  √  200 OK
+
+└ T11c Reporter POSTs /cases
+  POST http://localhost:3101/api/cases [403 Forbidden, 905B, 3ms]
+  √  T11: 403 Forbidden
+  √  Error body has the standard shape
+
+└ T11d Audit count unchanged (after)
+  GET http://localhost:3101/api/audit-logs?limit=1 [200 OK, 1.27kB, 18ms]
+  √  200 OK
+  √  T11: no audit entry was written for the rejected request
+
+└ T11e Case count unchanged (after)
+  GET http://localhost:3101/api/cases?limit=1 [200 OK, 1.27kB, 10ms]
+  √  T11: no case was created
+
+□ 4. Cases and workflow
+└ Reporter submits the workflow report (setup)
+  POST http://localhost:3101/api/reports [201 Created, 2.01kB, 40ms]
+  √  201 Created
+
+└ Which officer got the workflow report? (setup)
+  GET http://localhost:3101/api/reports/161723e5-2711-4e5b-adee-5abaa7050717 [200 OK, 2.69kB, 14ms]
+  √  200 OK
+  √  Assigned to one of the two demo officers
+
+└ T12 Officer GET /reports/:id/matches
+  GET http://localhost:3101/api/reports/161723e5-2711-4e5b-adee-5abaa7050717/matches [200 OK, 5.15kB, 15ms]
+  √  T12: 200 OK
+  √  Lists overlapping reports with shared indicators
+
+└ T12b Reporter cannot see matches
+  GET http://localhost:3101/api/reports/161723e5-2711-4e5b-adee-5abaa7050717/matches [403 Forbidden, 952B, 3ms]
+  √  403 Forbidden
+
+└ T13a Officer creates a case
+  POST http://localhost:3101/api/cases [201 Created, 1.71kB, 21ms]
+  √  T13 create: 201 Created
+  √  Case number generated and status OPEN
+
+└ T13b Officer reads the case
+  GET http://localhost:3101/api/cases/a248c7a6-81d4-44bb-86a3-d961f61daa6b [200 OK, 1.7kB, 13ms]
+  √  T13 read: 200 OK
+  √  Allowed transitions are listed
+
+└ T13c Officer updates status OPEN -> INVESTIGATING
+  PATCH http://localhost:3101/api/cases/a248c7a6-81d4-44bb-86a3-d961f61daa6b [200 OK, 1.86kB, 22ms]
+  √  T13 update: 200 OK
+  √  Status changed
+
+└ T13d Invalid transition INVESTIGATING -> CLOSED
+  PATCH http://localhost:3101/api/cases/a248c7a6-81d4-44bb-86a3-d961f61daa6b [409 Conflict, 968B, 6ms]
+  √  409 Conflict for an invalid transition
+  √  Error body has the standard shape
+
+└ T13e Officer deletes the empty case
+  DELETE http://localhost:3101/api/cases/a248c7a6-81d4-44bb-86a3-d961f61daa6b [204 No Content, 637B, 19ms]
+  √  T13 delete: 204 No Content
+
+└ T13f Deleted case is gone
+  GET http://localhost:3101/api/cases/a248c7a6-81d4-44bb-86a3-d961f61daa6b [404 Not Found, 907B, 14ms]
+  √  404 Not Found
+
+└ T14a Officer opens the workflow case
+  POST http://localhost:3101/api/cases [201 Created, 1.67kB, 25ms]
+  √  201 Created
+
+└ T14b Officer links the report to the case
+  POST http://localhost:3101/api/cases/693420fa-473b-4a55-b368-b8a89ee381b1/reports [200 OK, 2.66kB, 26ms]
+  √  T14 link: 200 OK
+  √  Case now has the report and its loss
+
+└ T14c Linking the same report again -> 409
+  POST http://localhost:3101/api/cases/693420fa-473b-4a55-b368-b8a89ee381b1/reports [409 Conflict, 936B, 13ms]
+  √  409 Conflict: already linked
+
+└ T14d Officer adds ACCOUNT_FREEZE_REQUESTED
+  POST http://localhost:3101/api/cases/693420fa-473b-4a55-b368-b8a89ee381b1/actions [201 Created, 1.16kB, 8ms]
+  √  T14 action: 201 Created
+  √  Action is PENDING and public
+
+└ T14e Case OPEN -> INVESTIGATING
+  PATCH http://localhost:3101/api/cases/693420fa-473b-4a55-b368-b8a89ee381b1 [200 OK, 3.4kB, 18ms]
+  √  200 OK
+
+└ T14f Case INVESTIGATING -> ESCALATED
+  PATCH http://localhost:3101/api/cases/693420fa-473b-4a55-b368-b8a89ee381b1 [200 OK, 3.54kB, 18ms]
+  √  200 OK
+  √  Case is ESCALATED
+
+└ T14g Officer marks the action DONE
+  PATCH http://localhost:3101/api/actions/b06cd746-6dfc-4c05-a2ab-f1bf02b8f34e [200 OK, 1.18kB, 11ms]
+  √  200 OK
+  √  completedAt is set
+
+└ T14h Reporter reads the updated timeline
+  GET http://localhost:3101/api/reports/161723e5-2711-4e5b-adee-5abaa7050717 [200 OK, 2.76kB, 162ms]
+  √  T14 reporter read: 200 OK
+  √  Report is LINKED and its case is ESCALATED
+  √  Public action is visible on the timeline
+  √  Officer-only fields stay hidden
+
+└ T14i Case with actions cannot be deleted
+  DELETE http://localhost:3101/api/cases/693420fa-473b-4a55-b368-b8a89ee381b1 [409 Conflict, 943B, 25ms]
+  √  409 Conflict
+
+□ 5. Audit
+└ T15 Officer GET /audit-logs
+  GET http://localhost:3101/api/audit-logs?limit=50 [200 OK, 38.84kB, 22ms]
+  √  T15: 200 OK
+  √  Contains the case CRUD entries from T13 (CREATE and DELETE)
+  √  Contains the link from T14
+  √  Every entry has actor, action, record and timestamp
+  √  No password, hash, token or full account number in any entry
+
+□ 6. Roles and departments (Version 2)
+└ T17 Registration with a role is rejected
+  POST http://localhost:3101/api/auth/register [400 Bad Request, 898B, 3ms]
+  √  T17: 400 Bad Request
+  √  Message names the property
+  √  Error body has the standard shape
+
+└ T18a Role and departments of the head
+  GET http://localhost:3101/api/auth/me [200 OK, 1.32kB, 9ms]
+  √  T18: 200 OK
+  √  Role is HEAD, with more than one department
+
+└ T18b Login as officer of the online department (setup)
+  POST http://localhost:3101/api/auth/login [200 OK, 1.35kB, 58ms]
+  √  200 OK
+  √  Works in another department
+
+└ T19a Officer lists reports of the own department only
+  GET http://localhost:3101/api/reports?limit=50 [200 OK, 13.28kB, 28ms]
+  √  T19: 200 OK
+  √  No report of another department
+
+└ T19b Officer opens a report of another department
+  GET http://localhost:3101/api/reports/161723e5-2711-4e5b-adee-5abaa7050717 [403 Forbidden, 954B, 10ms]
+  √  T19: 403 Forbidden
+  √  Error body has the standard shape
+
+└ T19c Officer opens a case of another department
+  GET http://localhost:3101/api/cases/693420fa-473b-4a55-b368-b8a89ee381b1 [403 Forbidden, 952B, 8ms]
+  √  T19: 403 Forbidden
+
+└ T19d Officer asks for the members of another department
+  GET http://localhost:3101/api/departments/376e00c4-d935-438e-a175-768c44f6b32a [403 Forbidden, 958B, 5ms]
+  √  T19: 403 Forbidden
+
+└ T20a Officer cannot create accounts
+  POST http://localhost:3101/api/users/officers [403 Forbidden, 914B, 10ms]
+  √  T20: 403 Forbidden
+
+└ T20b Head creates an officer
+  POST http://localhost:3101/api/users/officers [201 Created, 1.09kB, 63ms]
+  √  T20: 201 Created
+  √  The account is an OFFICER of the chosen department
+  √  Password hash is never returned
+
+└ T20c Head cannot send a role
+  POST http://localhost:3101/api/users/officers [400 Bad Request, 901B, 5ms]
+  √  T20: 400 Bad Request
+
+└ T20d Head cannot create a head
+  POST http://localhost:3101/api/users/heads [403 Forbidden, 911B, 15ms]
+  √  T20: 403 Forbidden
+
+└ T20e The new officer can log in
+  POST http://localhost:3101/api/auth/login [200 OK, 1.37kB, 68ms]
+  √  T20: 200 OK
+
+└ T21a Reporter submits a report to assign (setup)
+  POST http://localhost:3101/api/reports [201 Created, 1.7kB, 27ms]
+  √  201 Created
+
+└ T21a2 It went to the least busy officer automatically
+  GET http://localhost:3101/api/reports/694ff86d-634d-4f30-bd9c-4c30364d966c/assignments [200 OK, 1.19kB, 14ms]
+  √  T21: 200 OK
+  √  AUTOMATIC assignment to the new officer, who has no work yet
+
+└ T21b Officer cannot assign reports
+  POST http://localhost:3101/api/reports/694ff86d-634d-4f30-bd9c-4c30364d966c/assignments [403 Forbidden, 956B, 9ms]
+  √  T21: 403 Forbidden
+
+└ T21c Head cannot choose an officer of another department
+  PATCH http://localhost:3101/api/reports/694ff86d-634d-4f30-bd9c-4c30364d966c/assign [400 Bad Request, 971B, 14ms]
+  √  T21: 400 Bad Request
+
+└ T21d Reassigning without a reason
+  PATCH http://localhost:3101/api/reports/694ff86d-634d-4f30-bd9c-4c30364d966c/assign [400 Bad Request, 957B, 24ms]
+  √  T21: 400 Bad Request
+  √  Message asks for the reason
+
+└ T21e Head reassigns with a reason
+  PATCH http://localhost:3101/api/reports/694ff86d-634d-4f30-bd9c-4c30364d966c/assign [200 OK, 1.24kB, 34ms]
+  √  T21: 200 OK
+  √  REASSIGNMENT
+
+└ T21f Both assignments stay in the history
+  GET http://localhost:3101/api/reports/694ff86d-634d-4f30-bd9c-4c30364d966c/assignments [200 OK, 1.71kB, 18ms]
+  √  T21: 200 OK
+  √  Two entries, only the newest is open
+
+└ T22a Head moves the report to another department
+  PATCH http://localhost:3101/api/reports/694ff86d-634d-4f30-bd9c-4c30364d966c/department [200 OK, 911B, 13ms]
+  √  T22: 200 OK
+  √  Department changed
+
+└ T22b The old department has lost access
+  GET http://localhost:3101/api/reports/694ff86d-634d-4f30-bd9c-4c30364d966c [403 Forbidden, 954B, 5ms]
+  √  T22: 403 Forbidden
+
+└ T22c It waits for the head: other officers of the new department cannot open it
+  GET http://localhost:3101/api/reports/694ff86d-634d-4f30-bd9c-4c30364d966c [403 Forbidden, 929B, 9ms]
+  √  T22: 403 Forbidden
+
+└ T22c2 The head of the new department can
+  GET http://localhost:3101/api/reports/694ff86d-634d-4f30-bd9c-4c30364d966c [200 OK, 2.66kB, 12ms]
+  √  T22: 200 OK
+  √  The previous officer was released
+
+└ T22d The reporter keeps access, but sees no staff names
+  GET http://localhost:3101/api/reports/694ff86d-634d-4f30-bd9c-4c30364d966c [200 OK, 1.96kB, 10ms]
+  √  T22: 200 OK
+  √  Department is shown, the officer is not
+
+└ T23a These steps are in the audit logs
+  GET http://localhost:3101/api/audit-logs?limit=50 [200 OK, 43.19kB, 9ms]
+  √  T23: 200 OK
+  √  Reassignment and move are recorded with the role HEAD, the automatic assignment as SYSTEM
+  √  The new account is recorded without its password
+
+└ T23b Audit logs of an officer: no entries of other departments
+  GET http://localhost:3101/api/audit-logs?limit=50 [200 OK, 39.02kB, 16ms]
+  √  T23: 200 OK
+  √  Only the own department
+
+└ T23c There is no way to delete an entry
+  DELETE http://localhost:3101/api/audit-logs/86b75984-b803-4ab8-8d4d-79a85b465c1a [404 Not Found, 889B, 3ms]
+  √  T23: 404 Not Found (no such route)
+
+└ T24a Login as Super Admin
+  POST http://localhost:3101/api/auth/login [200 OK, 1.2kB, 57ms]
+  √  T24: 200 OK
+  √  Role is ADMIN
+
+└ T24b Admin creates a department
+  POST http://localhost:3101/api/departments [201 Created, 1kB, 11ms]
+  √  T24: 201 Created
+
+└ T24c Admin creates its head
+  POST http://localhost:3101/api/users/heads [201 Created, 1.08kB, 65ms]
+  √  T24: 201 Created
+  √  Role is HEAD
+
+└ T24d Admin does not decide on reports
+  PATCH http://localhost:3101/api/reports/694ff86d-634d-4f30-bd9c-4c30364d966c/status [403 Forbidden, 951B, 5ms]
+  √  T24: 403 Forbidden
+
+└ T24e Admin disables the new officer
+  PATCH http://localhost:3101/api/users/4b12e314-2725-47fd-a47e-69c6a7b12d76/status [200 OK, 933B, 6ms]
+  √  T24: 200 OK
+  √  Account is disabled
+
+└ T24f The old token of a disabled account stops working
+  GET http://localhost:3101/api/auth/me [401 Unauthorized, 877B, 5ms]
+  √  T24: 401 Unauthorized
+
+└ T24g A disabled account cannot log in
+  POST http://localhost:3101/api/auth/login [401 Unauthorized, 890B, 57ms]
+  √  T24: 401 Unauthorized
+
+□ 7. Report management and assignment (Phase 2)
+└ T25a Reporter reads the department options
+  GET http://localhost:3101/api/departments [200 OK, 2.7kB, 9ms]
+  √  T25: 200 OK
+  √  OTHER is offered, and it is the last option
+  √  No workloads or members for reporters
+
+└ T25b Report for a chosen department, without indicators
+  POST http://localhost:3101/api/reports [201 Created, 1.68kB, 27ms]
+  √  T25: 201 Created
+  √  Chosen department, amount 0, and no officer name for the reporter
+
+└ T25c An officer of that department was assigned
+  GET http://localhost:3101/api/reports/01556560-f086-4d55-b8e8-b2152e4bd8c9 [200 OK, 2.35kB, 19ms]
+  √  T25: 200 OK
+  √  One of the two officers of the online department
+
+└ T25d Unknown department
+  POST http://localhost:3101/api/reports [400 Bad Request, 903B, 8ms]
+  √  T25: 400 Bad Request
+  √  Error body has the standard shape
+
+└ T26a Report with department OTHER
+  POST http://localhost:3101/api/reports [201 Created, 1.56kB, 18ms]
+  √  T26: 201 Created
+
+└ T26b It waits in the head's queue
+  GET http://localhost:3101/api/reports/unassigned?limit=50 [200 OK, 3.07kB, 16ms]
+  √  T26: 200 OK
+  √  Listed without an officer
+  √  Paginated
+
+└ T26c Officers have no queue
+  GET http://localhost:3101/api/reports/unassigned [403 Forbidden, 918B, 9ms]
+  √  T26: 403 Forbidden
+
+└ T26d Reporters have no queue
+  GET http://localhost:3101/api/reports/unassigned [403 Forbidden, 918B, 4ms]
+  √  T26: 403 Forbidden
+
+└ T26e Assigning from OTHER needs a department
+  PATCH http://localhost:3101/api/reports/09de859b-fef0-4eb1-b120-ca55c466ce25/assign [400 Bad Request, 972B, 9ms]
+  √  T26: 400 Bad Request
+
+└ T26f The officer must belong to that department
+  PATCH http://localhost:3101/api/reports/09de859b-fef0-4eb1-b120-ca55c466ce25/assign [400 Bad Request, 971B, 8ms]
+  √  T26: 400 Bad Request
+
+└ T26g Head routes the report
+  PATCH http://localhost:3101/api/reports/09de859b-fef0-4eb1-b120-ca55c466ce25/assign [200 OK, 1.21kB, 20ms]
+  √  T26: 200 OK
+  √  Department and officer are set together
+
+└ T26h The reporter can no longer change the department
+  PATCH http://localhost:3101/api/reports/09de859b-fef0-4eb1-b120-ca55c466ce25 [409 Conflict, 978B, 5ms]
+  √  T26: 409 Conflict
+
+└ T27a Another OTHER report (setup)
+  POST http://localhost:3101/api/reports [201 Created, 1.55kB, 14ms]
+  √  201 Created
+
+└ T27b Head escalates it
+  PATCH http://localhost:3101/api/reports/ffc4a8a7-c927-4558-a43a-e98c2bb27bcf/escalate [200 OK, 910B, 13ms]
+  √  T27: 200 OK
+
+└ T27c The head cannot route it any more
+  PATCH http://localhost:3101/api/reports/ffc4a8a7-c927-4558-a43a-e98c2bb27bcf/assign [403 Forbidden, 959B, 10ms]
+  √  T27: 403 Forbidden
+
+└ T27d Admin routes it
+  PATCH http://localhost:3101/api/reports/ffc4a8a7-c927-4558-a43a-e98c2bb27bcf/assign [200 OK, 1.21kB, 21ms]
+  √  T27: 200 OK
+
+└ T28a SUBMITTED cannot become CLOSED
+  PATCH http://localhost:3101/api/reports/01556560-f086-4d55-b8e8-b2152e4bd8c9/status [409 Conflict, 945B, 8ms]
+  √  T28: 409 Conflict
+  √  Error body has the standard shape
+
+└ T28b SUBMITTED -> UNDER_REVIEW
+  PATCH http://localhost:3101/api/reports/01556560-f086-4d55-b8e8-b2152e4bd8c9/status [200 OK, 2.5kB, 24ms]
+  √  T28: 200 OK
+
+└ T28c The reporter cannot edit it now
+  PATCH http://localhost:3101/api/reports/01556560-f086-4d55-b8e8-b2152e4bd8c9 [409 Conflict, 942B, 7ms]
+  √  T28: 409 Conflict
+
+└ T28d The reporter cannot withdraw it now
+  DELETE http://localhost:3101/api/reports/01556560-f086-4d55-b8e8-b2152e4bd8c9 [409 Conflict, 945B, 7ms]
+  √  T28: 409 Conflict
+
+└ T28e Rejecting needs a reason
+  PATCH http://localhost:3101/api/reports/01556560-f086-4d55-b8e8-b2152e4bd8c9/status [400 Bad Request, 968B, 16ms]
+  √  T28: 400 Bad Request
+
+└ T28f UNDER_REVIEW -> REJECTED with a reason
+  PATCH http://localhost:3101/api/reports/01556560-f086-4d55-b8e8-b2152e4bd8c9/status [200 OK, 2.68kB, 24ms]
+  √  T28: 200 OK
+
+└ T29a The reporter follows the timeline
+  GET http://localhost:3101/api/reports/01556560-f086-4d55-b8e8-b2152e4bd8c9/timeline [200 OK, 1.3kB, 5ms]
+  √  T29: 200 OK
+  √  Shows the reason, but no officer
+
+└ T29b Timeline of somebody else's report
+  GET http://localhost:3101/api/reports/677de963-0908-4ea1-b127-10429303da15/timeline [403 Forbidden, 940B, 8ms]
+  √  T29: 403 Forbidden
+
+└ T29c Reporter dashboard
+  GET http://localhost:3101/api/dashboard/summary [200 OK, 3.58kB, 29ms]
+  √  T29: 200 OK
+  √  All statistics, taken from the own reports
+
+□ 8. Investigation and scam intelligence (Phase 3)
+└ T30a Dashboard of an officer
+  GET http://localhost:3101/api/dashboard/summary [200 OK, 3.26kB, 24ms]
+  √  T30: 200 OK
+  √  All numbers of the own work, and they add up
+
+└ T30b The list of assigned reports has the same total
+  GET http://localhost:3101/api/reports?assignedOfficerId=9af5963e-0271-460f-b460-da899e464e75&limit=1 [200 OK, 1.99kB, 26ms]
+  √  T30: 200 OK
+  √  Same number as on the dashboard
+
+└ T30c A colleague cannot open a report that is not theirs
+  GET http://localhost:3101/api/reports/161723e5-2711-4e5b-adee-5abaa7050717 [403 Forbidden, 929B, 11ms]
+  √  T30: 403 Forbidden
+  √  Error body has the standard shape
+
+└ T31a Officer writes an internal note
+  POST http://localhost:3101/api/reports/161723e5-2711-4e5b-adee-5abaa7050717/notes [201 Created, 972B, 14ms]
+  √  T31: 201 Created
+  √  Has author and time
+
+└ T31b The reporter cannot read notes
+  GET http://localhost:3101/api/reports/161723e5-2711-4e5b-adee-5abaa7050717/notes [403 Forbidden, 950B, 2ms]
+  √  T31: 403 Forbidden
+
+└ T31c The report of the reporter does not mention them
+  GET http://localhost:3101/api/reports/161723e5-2711-4e5b-adee-5abaa7050717 [200 OK, 2.76kB, 11ms]
+  √  T31: 200 OK
+  √  No trace of the note
+
+└ T31d The audit log says that there is a note, not what it says
+  GET http://localhost:3101/api/audit-logs?entityId=161723e5-2711-4e5b-adee-5abaa7050717 [200 OK, 3.99kB, 10ms]
+  √  T31: 200 OK
+  √  Recorded without the text
+
+└ T32a Similar reports with score and reasons
+  GET http://localhost:3101/api/reports/161723e5-2711-4e5b-adee-5abaa7050717/matches [200 OK, 5.15kB, 28ms]
+  √  T32: 200 OK
+  √  Score, reasons, shared details, status and date of the earlier report
+
+└ T32b Look at the related report
+  GET http://localhost:3101/api/reports/161723e5-2711-4e5b-adee-5abaa7050717/matches/792bbb5f-258f-46ab-9135-940ce85ab131 [200 OK, 2.01kB, 19ms]
+  √  T32: 200 OK
+  √  What was reported, but not by whom
+
+└ T33a Officer asks the head for a decision
+  POST http://localhost:3101/api/reports/161723e5-2711-4e5b-adee-5abaa7050717/head-review [201 Created, 925B, 8ms]
+  √  T33: 201 Created
+
+└ T33b Asking twice
+  POST http://localhost:3101/api/reports/161723e5-2711-4e5b-adee-5abaa7050717/head-review [409 Conflict, 931B, 8ms]
+  √  T33: 409 Conflict
+
+└ T33c The head finds it
+  GET http://localhost:3101/api/reports?headReview=true&limit=50 [200 OK, 2.03kB, 16ms]
+  √  T33: 200 OK
+  √  In the list of questions
+
+└ T33d Officers cannot answer
+  PATCH http://localhost:3101/api/reports/161723e5-2711-4e5b-adee-5abaa7050717/head-review [403 Forbidden, 956B, 11ms]
+  √  T33: 403 Forbidden
+
+└ T33e The head answers
+  PATCH http://localhost:3101/api/reports/161723e5-2711-4e5b-adee-5abaa7050717/head-review [200 OK, 1.01kB, 18ms]
+  √  T33: 200 OK
+
+└ T34a First report for a case (setup)
+  POST http://localhost:3101/api/reports [201 Created, 1.68kB, 30ms]
+  √  201 Created
+
+└ T34b Second report for a case (setup)
+  POST http://localhost:3101/api/reports [201 Created, 1.68kB, 25ms]
+  √  201 Created
+
+└ T34c One report that is already in a case: nothing is created
+  POST http://localhost:3101/api/cases [409 Conflict, 894B, 19ms]
+  √  T34: 409 Conflict
+
+└ T34d Create a case from two reports
+  POST http://localhost:3101/api/cases [201 Created, 3kB, 23ms]
+  √  T34: 201 Created
+  √  Both reports linked, losses added up
+
+└ T34e Note on the case
+  POST http://localhost:3101/api/cases/850f20f6-32eb-49e0-bcf8-2919a3556425/notes [201 Created, 948B, 7ms]
+  √  T34: 201 Created
+
+└ T34f Unlink one report
+  DELETE http://localhost:3101/api/cases/850f20f6-32eb-49e0-bcf8-2919a3556425/reports/1d266210-60e5-4127-bcc8-4b664cd4894b [204 No Content, 637B, 12ms]
+  √  T34: 204 No Content
+
+└ T34g It is under review again
+  GET http://localhost:3101/api/reports/1d266210-60e5-4127-bcc8-4b664cd4894b [200 OK, 2.66kB, 18ms]
+  √  T34: 200 OK
+  √  UNDER_REVIEW, without a case
+
+└ T34h OPEN -> INVESTIGATING
+  PATCH http://localhost:3101/api/cases/850f20f6-32eb-49e0-bcf8-2919a3556425 [200 OK, 2.82kB, 18ms]
+  √  T34: 200 OK
+
+└ T34i INVESTIGATING -> RESOLVED
+  PATCH http://localhost:3101/api/cases/850f20f6-32eb-49e0-bcf8-2919a3556425 [200 OK, 2.97kB, 18ms]
+  √  T34: 200 OK
+
+└ T34j RESOLVED -> CLOSED, with timeline
+  PATCH http://localhost:3101/api/cases/850f20f6-32eb-49e0-bcf8-2919a3556425 [200 OK, 3.1kB, 24ms]
+  √  T34: 200 OK
+  √  Every step in order
+
+└ T34k The report in the case was closed with it
+  GET http://localhost:3101/api/reports/f19e1c62-c817-4256-9365-aa6350b1f9c7 [200 OK, 2.58kB, 12ms]
+  √  T34: 200 OK
+  √  CLOSED with a date
+
+└ T34l A closed case stays closed
+  PATCH http://localhost:3101/api/cases/850f20f6-32eb-49e0-bcf8-2919a3556425 [409 Conflict, 929B, 12ms]
+  √  T34: 409 Conflict
+
+└ T34m A closed case cannot be deleted
+  DELETE http://localhost:3101/api/cases/850f20f6-32eb-49e0-bcf8-2919a3556425 [409 Conflict, 946B, 13ms]
+  √  T34: 409 Conflict
+
+└ T35a Details that appear in three or more reports
+  GET http://localhost:3101/api/indicators/repeated [200 OK, 2.3kB, 18ms]
+  √  T35: 200 OK
+  √  Three or more reports, highlighted, masked
+  √  Paginated
+
+└ T35b Search by a number in another notation
+  GET http://localhost:3101/api/indicators?search=0333-5550404&type=PHONE [200 OK, 1.17kB, 6ms]
+  √  T35: 200 OK
+  √  Found, but masked
+
+└ T35c Details for somebody who works with it
+  GET http://localhost:3101/api/indicators/f2bfc436-7468-4137-bd2d-d897aef39c85 [200 OK, 1.15kB, 11ms]
+  √  T35: 200 OK
+  √  Full, normalised value
+
+└ T35d Related reports
+  GET http://localhost:3101/api/indicators/f2bfc436-7468-4137-bd2d-d897aef39c85/reports?limit=5 [200 OK, 3.15kB, 21ms]
+  √  T35: 200 OK
+  √  One entry per report
+
+└ T35e Related cases
+  GET http://localhost:3101/api/indicators/f2bfc436-7468-4137-bd2d-d897aef39c85/cases [200 OK, 1.23kB, 13ms]
+  √  T35: 200 OK
+  √  Includes a case number
+
+└ T35f Choose a risk level
+  PATCH http://localhost:3101/api/indicators/f2bfc436-7468-4137-bd2d-d897aef39c85 [200 OK, 1.14kB, 10ms]
+  √  T35: 200 OK
+  √  Set by hand
+
+└ T35g Back to the automatic level
+  PATCH http://localhost:3101/api/indicators/f2bfc436-7468-4137-bd2d-d897aef39c85 [200 OK, 1.15kB, 10ms]
+  √  T35: 200 OK
+  √  Three or more reports are HIGH
+
+└ T35h Reporters have no access
+  GET http://localhost:3101/api/indicators [403 Forbidden, 910B, 3ms]
+  √  T35: 403 Forbidden
+  √  Error body has the standard shape
+
+└ T35i Unknown indicator
+  GET http://localhost:3101/api/indicators/00000000-0000-4000-8000-000000000000 [404 Not Found, 917B, 9ms]
+  √  T35: 404 Not Found
+
+□ 9. Management and analytics (Phase 4)
+└ T36a Departments of the head (setup)
+  GET http://localhost:3101/api/departments [200 OK, 4.42kB, 15ms]
+  √  T36: 200 OK
+  √  Numbers only for the own departments
+
+└ T36b Head creates an officer
+  POST http://localhost:3101/api/officers [201 Created, 1.09kB, 70ms]
+  √  T36: 201 Created
+  √  Name, email, department, status and date, but no password
+
+└ T36c Not for a department of another head
+  POST http://localhost:3101/api/officers [403 Forbidden, 903B, 9ms]
+  √  T36: 403 Forbidden
+  √  Error body has the standard shape
+
+└ T36d An officer cannot be created as head or admin
+  POST http://localhost:3101/api/officers [400 Bad Request, 895B, 6ms]
+  √  T36: 400 Bad Request
+
+└ T36e Officers with workload and results
+  GET http://localhost:3101/api/officers?sort=-workload&limit=50 [200 OK, 3.49kB, 10ms]
+  √  T36: 200 OK
+  √  Busiest first, with all numbers
+  √  Contains the new officer
+  √  Paginated
+
+└ T36f Change the name and set a new password
+  PATCH http://localhost:3101/api/officers/91e03737-2654-4681-a0d3-a308fed3a024 [200 OK, 1.11kB, 64ms]
+  √  T36: 200 OK
+  √  New name
+
+└ T36g The old password does not work any more
+  POST http://localhost:3101/api/auth/login [401 Unauthorized, 890B, 57ms]
+  √  T36: 401 Unauthorized
+
+└ T36h The new password works
+  POST http://localhost:3101/api/auth/login [200 OK, 1.37kB, 63ms]
+  √  T36: 200 OK
+
+└ T36i Assign the officer to two departments
+  PATCH http://localhost:3101/api/officers/91e03737-2654-4681-a0d3-a308fed3a024 [200 OK, 1.25kB, 13ms]
+  √  T36: 200 OK
+  √  Works in both
+
+└ T36j Officers cannot manage officers
+  PATCH http://localhost:3101/api/officers/91e03737-2654-4681-a0d3-a308fed3a024 [403 Forbidden, 945B, 2ms]
+  √  T36: 403 Forbidden
+
+└ T36k Deactivate the officer
+  PATCH http://localhost:3101/api/officers/91e03737-2654-4681-a0d3-a308fed3a024/status [200 OK, 938B, 11ms]
+  √  T36: 200 OK
+
+└ T36l The session ends at once
+  GET http://localhost:3101/api/auth/me [401 Unauthorized, 877B, 3ms]
+  √  T36: 401 Unauthorized
+
+└ T36m Unknown officer
+  GET http://localhost:3101/api/officers/00000000-0000-4000-8000-000000000000 [404 Not Found, 913B, 11ms]
+  √  T36: 404 Not Found
+  √  Error body has the standard shape
+
+└ T36n Without a token
+  GET http://localhost:3101/api/officers [401 Unauthorized, 885B, 5ms]
+  √  T36: 401 Unauthorized
+
+└ T37a An officer reads the own results
+  GET http://localhost:3101/api/officers/9af5963e-0271-460f-b460-da899e464e75/performance [200 OK, 990B, 15ms]
+  √  T37: 200 OK
+  √  All numbers, and they add up
+  √  Rejected reports are not successes
+
+└ T37b Not those of a colleague
+  GET http://localhost:3101/api/officers/c038b0f7-2ca4-4618-a66f-5a071e680b00/performance [403 Forbidden, 957B, 4ms]
+  √  T37: 403 Forbidden
+
+└ T37c The head reads them
+  GET http://localhost:3101/api/officers/c038b0f7-2ca4-4618-a66f-5a071e680b00/performance?departmentId=376e00c4-d935-438e-a175-768c44f6b32a [200 OK, 988B, 7ms]
+  √  T37: 200 OK
+
+└ T37d The list of reports has the same total
+  GET http://localhost:3101/api/departments/376e00c4-d935-438e-a175-768c44f6b32a/reports?assignedOfficerId=c038b0f7-2ca4-4618-a66f-5a071e680b00&limit=1 [200 OK, 1.79kB, 11ms]
+  √  T37: 200 OK
+  √  Same number
+
+└ T38a Officers of a department
+  GET http://localhost:3101/api/departments/376e00c4-d935-438e-a175-768c44f6b32a/officers?isActive=true [200 OK, 2.03kB, 7ms]
+  √  T38: 200 OK
+  √  Only active officers of this department
+
+└ T38b Workload of a department
+  GET http://localhost:3101/api/departments/376e00c4-d935-438e-a175-768c44f6b32a/workload [200 OK, 2.37kB, 7ms]
+  √  T38: 200 OK
+  √  Officers and waiting reports together are the total
+
+└ T38c Not for officers
+  GET http://localhost:3101/api/departments/376e00c4-d935-438e-a175-768c44f6b32a/workload [403 Forbidden, 957B, 3ms]
+  √  T38: 403 Forbidden
+
+└ T38d Not for heads of other departments
+  GET http://localhost:3101/api/departments/c4921a04-8fd1-401f-b5f3-6a31187cf62d/workload [403 Forbidden, 967B, 4ms]
+  √  T38: 403 Forbidden
+
+└ T39a Reports per month
+  GET http://localhost:3101/api/analytics/reports?period=MONTH [200 OK, 2.04kB, 7ms]
+  √  T39: 200 OK
+  √  Every breakdown has the same total
+  √  Months without gaps
+
+└ T39b The list of reports has the same total
+  GET http://localhost:3101/api/reports?limit=1 [200 OK, 1.65kB, 9ms]
+  √  T39: 200 OK
+  √  Same number
+
+└ T39c Filters: one department, two statuses, one year
+  GET http://localhost:3101/api/analytics/reports?departmentId=376e00c4-d935-438e-a175-768c44f6b32a&reportStatus=CLOSED,REJECTED&from=2026-01-01&to=2026-12-31 [200 OK, 3.89kB, 7ms]
+  √  T39: 200 OK
+  √  Only finished reports of this department
+
+└ T39d Cases by severity
+  GET http://localhost:3101/api/analytics/cases [200 OK, 2.36kB, 12ms]
+  √  T39: 200 OK
+  √  All four levels, and they add up
+
+└ T39e Departments compared
+  GET http://localhost:3101/api/analytics/departments [200 OK, 1.63kB, 6ms]
+  √  T39: 200 OK
+  √  Not the ones of other heads
+
+└ T39f Workload per officer
+  GET http://localhost:3101/api/analytics/officers?limit=5 [200 OK, 2.51kB, 7ms]
+  √  T39: 200 OK
+  √  At most 5, paginated
+
+└ T39g Repeated details
+  GET http://localhost:3101/api/analytics/indicators?limit=5 [200 OK, 1.46kB, 6ms]
+  √  T39: 200 OK
+  √  In at least two reports, and phone numbers are masked
+
+└ T39h Loss per scam type
+  GET http://localhost:3101/api/analytics/losses [200 OK, 1.36kB, 5ms]
+  √  T39: 200 OK
+  √  Adds up
+
+└ T39i A day that does not exist
+  GET http://localhost:3101/api/analytics/reports?from=2026-02-30 [400 Bad Request, 921B, 6ms]
+  √  T39: 400 Bad Request
+  √  Error body has the standard shape
+
+└ T39j Department of another head
+  GET http://localhost:3101/api/analytics/reports?departmentId=c4921a04-8fd1-401f-b5f3-6a31187cf62d [403 Forbidden, 970B, 11ms]
+  √  T39: 403 Forbidden
+
+└ T39k Officers get no comparison of departments
+  GET http://localhost:3101/api/analytics/departments [403 Forbidden, 921B, 4ms]
+  √  T39: 403 Forbidden
+
+└ T39l Officers see their own part
+  GET http://localhost:3101/api/analytics/reports?officerId=9af5963e-0271-460f-b460-da899e464e75 [200 OK, 2.94kB, 11ms]
+  √  T39: 200 OK
+
+└ T39m Reporters get no analytics
+  GET http://localhost:3101/api/analytics/reports [403 Forbidden, 917B, 8ms]
+  √  T39: 403 Forbidden
+
+└ T39n Dashboard of the head
+  GET http://localhost:3101/api/dashboard/summary [200 OK, 5.52kB, 66ms]
+  √  T39: 200 OK
+  √  The same numbers as in the analytics
+  √  Nothing about the whole system
+
+└ T40a Heads cannot see the heads
+  GET http://localhost:3101/api/heads [403 Forbidden, 905B, 14ms]
+  √  T40: 403 Forbidden
+
+└ T40b Admin login (setup)
+  POST http://localhost:3101/api/auth/login [200 OK, 1.2kB, 62ms]
+  √  200 OK
+
+└ T40c Admin creates a department
+  POST http://localhost:3101/api/departments [201 Created, 1kB, 14ms]
+  √  T40: 201 Created
+
+└ T40d Admin creates a head for it
+  POST http://localhost:3101/api/heads [201 Created, 1.08kB, 64ms]
+  √  T40: 201 Created
+  √  Heads the department
+
+└ T40e What the head is responsible for
+  GET http://localhost:3101/api/heads/6f04f252-1824-40d5-8674-e97d66a55b96 [200 OK, 1.31kB, 15ms]
+  √  T40: 200 OK
+  √  Department with its numbers
+
+└ T40f Give the head a second department
+  PATCH http://localhost:3101/api/heads/6f04f252-1824-40d5-8674-e97d66a55b96 [200 OK, 1.23kB, 19ms]
+  √  T40: 200 OK
+  √  Heads both
+
+└ T40g Deactivate the head
+  PATCH http://localhost:3101/api/heads/6f04f252-1824-40d5-8674-e97d66a55b96/status [200 OK, 924B, 10ms]
+  √  T40: 200 OK
+
+└ T40h A department that was used is not deleted
+  DELETE http://localhost:3101/api/departments/19338e52-1173-4575-a7f8-918bb7c47b28 [409 Conflict, 999B, 11ms]
+  √  T40: 409 Conflict
+  √  Says why
+
+└ T40i It can be deactivated
+  PATCH http://localhost:3101/api/departments/19338e52-1173-4575-a7f8-918bb7c47b28 [200 OK, 997B, 13ms]
+  √  T40: 200 OK
+
+└ T40j A department created by mistake (setup)
+  POST http://localhost:3101/api/departments [201 Created, 972B, 6ms]
+  √  201 Created
+
+└ T40k It can be deleted
+  DELETE http://localhost:3101/api/departments/a03f5cdf-6f43-47fa-9eb8-b45cbf7236cc [204 No Content, 637B, 6ms]
+  √  T40: 204 No Content
+
+└ T40l Heads cannot delete departments
+  DELETE http://localhost:3101/api/departments/c4921a04-8fd1-401f-b5f3-6a31187cf62d [403 Forbidden, 948B, 7ms]
+  √  T40: 403 Forbidden
+
+└ T40m Admins do not create officers
+  POST http://localhost:3101/api/officers [403 Forbidden, 908B, 5ms]
+  √  T40: 403 Forbidden
+
+└ T40n Dashboard of the whole system
+  GET http://localhost:3101/api/dashboard/summary [200 OK, 6.23kB, 64ms]
+  √  T40: 200 OK
+  √  People, departments, cases and reports
+
+└ T40o Global analytics
+  GET http://localhost:3101/api/analytics/departments [200 OK, 3.68kB, 42ms]
+  √  T40: 200 OK
+  √  All departments
+
+└ T41a The head finds the account changes
+  GET http://localhost:3101/api/audit-logs?entityId=91e03737-2654-4681-a0d3-a308fed3a024 [200 OK, 2.38kB, 14ms]
+  √  T41: 200 OK
+  √  Creation, new name and password, and deactivation
+
+└ T41b Officers do not see them
+  GET http://localhost:3101/api/audit-logs?entityId=91e03737-2654-4681-a0d3-a308fed3a024 [200 OK, 803B, 7ms]
+  √  T41: 200 OK
+  √  Empty for them
+
+└ T41c The log of a deleted department stays
+  GET http://localhost:3101/api/audit-logs?entityId=a03f5cdf-6f43-47fa-9eb8-b45cbf7236cc [200 OK, 1.9kB, 6ms]
+  √  T41: 200 OK
+  √  Created and deleted
+
+└ T41d Nobody can delete entries
+  DELETE http://localhost:3101/api/audit-logs/00000000-0000-4000-8000-000000000000 [404 Not Found, 889B, 3ms]
+  √  T41: 404 Not Found
+
+□ 10. Workload and simultaneous requests (Phase 5)
+└ T42 Admin creates a department (setup)
+  POST http://localhost:3101/api/departments [201 Created, 972B, 17ms]
+  √  T42: 201 Created
+
+└ T42 Admin creates its head (setup)
+  POST http://localhost:3101/api/heads [201 Created, 1.1kB, 71ms]
+  √  T42: 201 Created
+
+└ T42 The head logs in (setup)
+  POST http://localhost:3101/api/auth/login [200 OK, 1.5kB, 64ms]
+  √  T42: 200 OK
+
+└ T42 Head creates officer A (setup)
+  POST http://localhost:3101/api/officers [201 Created, 1.1kB, 70ms]
+  √  T42: 201 Created
+
+└ T42 Head creates officer B (setup)
+  POST http://localhost:3101/api/officers [201 Created, 1.1kB, 72ms]
+  √  T42: 201 Created
+
+└ T42 Reporter submits report 1
+  POST http://localhost:3101/api/reports [201 Created, 1.67kB, 48ms]
+  √  T42: 201 Created
+
+└ T42 Reporter submits report 2
+  POST http://localhost:3101/api/reports [201 Created, 1.67kB, 52ms]
+  √  T42: 201 Created
+
+└ T42 Equal workload: each officer got one
+  GET http://localhost:3101/api/departments/062b5653-95aa-45c7-9c8b-527c6c0ae241/workload [200 OK, 2.16kB, 21ms]
+  √  T42: 200 OK
+  √  One report each, not two for the same officer
+
+└ T43a Who has the first report? (setup)
+  GET http://localhost:3101/api/reports/5e9a97bc-815f-4f44-996b-dbe89dc8fd26 [200 OK, 2.35kB, 20ms]
+  √  T43: 200 OK
+
+└ T43b That report is finished
+  PATCH http://localhost:3101/api/reports/5e9a97bc-815f-4f44-996b-dbe89dc8fd26/status [200 OK, 2.57kB, 22ms]
+  √  T43: 200 OK
+
+└ T42 Reporter submits report 3
+  POST http://localhost:3101/api/reports [201 Created, 1.67kB, 43ms]
+  √  T42: 201 Created
+
+└ T43c Least workload: the officer without open work got it
+  GET http://localhost:3101/api/reports/e525e987-26e2-4d58-a11b-d3da3cbb99c2 [200 OK, 2.35kB, 17ms]
+  √  T43: 200 OK
+  √  Assigned to the officer with workload 0
+
+└ T44a Six reports at the same moment
+  POST http://localhost:3101/api/reports   POST http://localhost:3101/api/reports   POST http://localhost:3101/api/reports   POST http://localhost:3101/api/reports   POST http://localhost:3101/api/reports   POST http://localhost:3101/api/reports [201 Created, 1.67kB, 33ms]
+[201 Created, 1.67kB, 38ms]
+[201 Created, 1.67kB, 43ms]
+[201 Created, 1.67kB, 51ms]
+[201 Created, 1.67kB, 54ms]
+[201 Created, 1.67kB, 59ms]
+  GET http://localhost:3101/api/departments/062b5653-95aa-45c7-9c8b-527c6c0ae241/workload [200 OK, 2.16kB, 8ms]
+  √  T44: 200 OK
+  √  All six were accepted
+  √  Spread evenly: 1 + 1 + 6 reports are 4 for each officer
+
+└ T44b Two people assign the same report at the same moment
+  PATCH http://localhost:3101/api/reports/e525e987-26e2-4d58-a11b-d3da3cbb99c2/assign   PATCH http://localhost:3101/api/reports/e525e987-26e2-4d58-a11b-d3da3cbb99c2/assign [409 Conflict, 946B, 6ms]
+[200 OK, 1.25kB, 15ms]
+  GET http://localhost:3101/api/reports/e525e987-26e2-4d58-a11b-d3da3cbb99c2/assignments [200 OK, 1.72kB, 6ms]
+  √  T44: 200 OK
+  √  Each answer is 200, or 409 because the officer already had the report
+  √  One officer at the end, and every earlier assignment is closed
+
+└ T45a Investigation actions of all own cases
+  GET http://localhost:3101/api/actions?limit=50 [200 OK, 5.64kB, 9ms]
+  √  T45: 200 OK
+  √  With case, department and who recorded it
+
+└ T45b Only pending ones
+  GET http://localhost:3101/api/actions?status=PENDING [200 OK, 1.47kB, 7ms]
+  √  T45: 200 OK
+  √  Filter works
+
+└ T45c Reporters have no access
+  GET http://localhost:3101/api/actions [403 Forbidden, 907B, 3ms]
+  √  T45: 403 Forbidden
+
+└ T45d Another department sees none of them
+  GET http://localhost:3101/api/actions [200 OK, 803B, 6ms]
+  √  T45: 200 OK
+  √  Empty
+
+□ 11. Logout
+└ T16a Reporter logs out
+  POST http://localhost:3101/api/auth/logout [204 No Content, 637B, 4ms]
+  √  T16 logout: 204 No Content
+
+└ T16b Reusing the old token is rejected
+  GET http://localhost:3101/api/auth/me [401 Unauthorized, 907B, 3ms]
+  √  T16: 401 after logout
+  √  Token reported as revoked
+
+┌─────────────────────────┬───────────────────┬──────────────────┐
+│                         │          executed │           failed │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              iterations │                 1 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│                requests │               226 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│            test-scripts │               218 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│      prerequest-scripts │                48 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              assertions │               364 │                0 │
+├─────────────────────────┴───────────────────┴──────────────────┤
+│ total run duration: 20.8s                                      │
+├────────────────────────────────────────────────────────────────┤
+│ total data received: 330.98kB (approx)                         │
+├────────────────────────────────────────────────────────────────┤
+│ average response time: 21ms [min: 2ms, max: 162ms, s.d.: 22ms] │
+└────────────────────────────────────────────────────────────────┘

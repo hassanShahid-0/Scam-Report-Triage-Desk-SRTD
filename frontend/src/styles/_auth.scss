@@ -1,0 +1,45 @@
+// Login and registration: the form, and beside it what the application does.
+.auth-shell { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); @include media-breakpoint-down(lg) { grid-template-columns: minmax(0, 1fr); } }
+.auth-aside {
+  display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem; padding: clamp(1.5rem, 3.6vw, 3.5rem); color: var(--hero-text);
+  background: var(--hero);
+  h1 { max-width: 17ch; margin-bottom: 0.9rem; color: var(--hero-heading); font-size: clamp(1.9rem, 1.3rem + 2.2vw, 3.1rem); line-height: 1.1; letter-spacing: -0.03em; animation: rise 600ms var(--ease-out) backwards; }
+  .lead { font-weight: 400; max-width: 52ch; margin: 0; font-size: 1.1rem; animation: rise 600ms var(--ease-out) 90ms backwards; }
+  .brand { display: flex; align-items: center; gap: 0.75rem; color: var(--hero-heading); font: 600 1.05rem var(--font-display); img { border: 2px solid currentColor; border-radius: 0.55rem; } }
+  .aside-foot { margin: 0; font-size: 0.92rem; }
+  @include media-breakpoint-down(lg) { padding-block: 1.5rem; .scene, .aside-foot { display: none; } .lead { font-size: 1rem; } }
+}
+.auth-main { position: relative; display: grid; place-items: center; padding: 3.5rem 1.25rem 2.5rem; background: var(--surface); @include media-breakpoint-down(lg) { place-items: start center; padding-top: 3.75rem; }
+  h2 { font-size: 1.65rem; }
+  .auth-card { width: 100%; max-width: 27rem; animation: rise 520ms var(--ease-out) 60ms backwards; }
+  .theme-menu { position: absolute; top: 0.75rem; right: 0.75rem; }
+  .is-wrong { animation: shake 360ms ease-in-out; }
+}
+.demo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.5rem), 1fr)); gap: 0.55rem;
+  button { display: flex; align-items: center; gap: 0.7rem; min-height: 3.3rem; padding: 0.45rem 0.7rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--heading); text-align: left; line-height: 1.2; transition: border-color var(--dur-fast), background-color var(--dur-fast), transform var(--dur) var(--ease-out), box-shadow var(--dur);
+    &:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-soft); transform: translateY(-2px); box-shadow: var(--shadow-2); }
+    strong { display: block; font-weight: 600; font-size: 0.96rem; }
+    small { display: block; color: var(--muted); font-size: 0.84rem; }
+  }
+}
+
+// Three reports with the same phone number become one case: drawn once, then it stays.
+.scene { width: 100%; max-width: 40rem; height: auto; overflow: visible;
+  text { fill: var(--scene-text); font: 500 13px $font-family-sans-serif; }
+  .t-small { fill: var(--scene-muted); font-size: 11.5px; font-weight: 400; }
+  .card-box { fill: var(--scene-card); }
+  .number { fill: var(--scene-number); font-weight: 600; }
+  .detail-box { fill: var(--scene-detail); }
+  .s-detail text { fill: var(--on-scene-detail); &.number { font-weight: 700; } }
+  .case-box { fill: var(--scene-case); }
+  .case-text { fill: var(--on-scene-case); }
+  .wire { fill: none; stroke: var(--scene-wire); stroke-width: 2; stroke-dasharray: 1; animation: draw 700ms var(--ease-out) backwards; }
+  g[class^='s-'], .wire { animation-delay: calc(var(--at) * 1ms); }
+  g[class^='s-'] { animation: scene-in 520ms var(--ease-out) backwards; animation-delay: calc(var(--at) * 1ms); transform-box: fill-box; transform-origin: center; }
+}
+@keyframes scene-in { from { opacity: 0; transform: translateY(14px) scale(0.96); } }
+
+// Password strength while registering
+.strength { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.3rem; margin: 0.5rem 0 0; padding: 0; list-style: none; font-size: 0.9rem; color: var(--muted);
+  li { padding-top: 0.35rem; border-top: 3px solid var(--surface-3); transition: border-color var(--dur), color var(--dur); &.is-ok { border-color: var(--success); color: var(--success-text); } }
+}

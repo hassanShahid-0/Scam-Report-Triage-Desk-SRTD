@@ -1,0 +1,261 @@
+// ---------------------------------------------------------------------------
+// Design tokens in three layers:
+//   1. primitives  - the palette, only used in this file and for the defaults of Bootstrap
+//   2. semantics   - what a colour is for (--surface, --muted, --danger-soft ...), once per theme
+//   3. components  - use the semantic names, see the other files
+// Rules of the design: only solid colours, no gradients and no patterns. Five colours carry everything. Red is
+// the only other one and always means an error, a rejection or something critical.
+// Status goes by depth: the further a report has come, the stronger its colour (--step-1 to --step-5).
+// To add a theme: copy a block, add its name to THEMES in utils/constants.js and to COLORS in components/Charts.jsx.
+// Every pair of text and background was checked for a contrast of at least 4.5:1.
+// ---------------------------------------------------------------------------
+
+// 1. primitives
+$black: #010101; // Neural Black
+$deep: #162329; // Deep Signal
+$slate: #3d616d; // Cognitive Slate
+$mist: #8da9ad; // Neural Mist
+$synapse: #dbeae5; // Synapse White
+$white: #ffffff;
+$brick: #a43e2c;
+
+// 2. semantics
+// Light: Synapse White pages, a Deep Signal sidebar, Cognitive Slate for what can be done.
+:root,
+[data-bs-theme='light'] {
+  color-scheme: light;
+  --bg: #{$synapse};
+  --surface: #{$white};
+  --surface-2: #f3f8f6;
+  --surface-3: #{$synapse};
+  --border: #c6d7d3;
+  --border-strong: #{$mist};
+  --field-border: #6b868c; // 3:1 on white: the edge of a field must be visible
+  --heading: #{$deep};
+  --text: #24343a;
+  --muted: #465c64;
+  --stat: #{$white}; // number cards
+
+  --primary: #{$slate};
+  --on-primary: #{$white};
+  --primary-hover: #{$deep};
+  --on-primary-hover: #{$white};
+  --primary-soft: #{$synapse};
+  --link: #{$slate};
+  --focus: #{$black}; // ring around the element that has the keyboard
+
+  // shared details, notes, things to look at
+  --accent: #{$slate};
+  --accent-soft: #{$mist};
+  --accent-text: #{$deep};
+  --callout: #{$deep};
+  --on-callout: #{$synapse};
+
+  --success: #{$deep};
+  --on-success: #{$white};
+  --success-soft: #{$synapse};
+  --success-text: #{$deep};
+  --info: #{$mist};
+  --info-soft: #{$mist};
+  --info-text: #{$deep};
+  --neutral: #b3c7c6;
+  --neutral-soft: #{$synapse};
+  --neutral-text: #{$deep};
+  --danger: #{$brick};
+  --danger-hover: #82301f;
+  --danger-soft: #f4e1dc;
+  --danger-text: #8f3324;
+
+  // how far something has come
+  --step-1: #{$synapse};
+  --on-step-1: #{$deep};
+  --step-2: #{$mist};
+  --on-step-2: #{$deep};
+  --step-3: #{$slate};
+  --on-step-3: #{$white};
+  --step-4: #{$deep};
+  --on-step-4: #{$synapse};
+  --step-5: #{$black};
+  --on-step-5: #{$white};
+
+  // the sidebar
+  --chrome: #{$deep};
+  --chrome-line: #2b3e46;
+  --chrome-heading: #{$white};
+  --chrome-text: #c9d8d6;
+  --chrome-muted: #{$mist};
+  --chrome-hover: #1f3038;
+  --chrome-active: #{$slate};
+  --on-chrome-active: #{$white};
+  --chrome-close: invert(1) grayscale(1) brightness(2);
+  --chrome-focus: #{$synapse};
+
+  // the big panel of the dashboards and beside the login
+  --hero: #{$slate};
+  --hero-heading: #{$white};
+  --hero-text: #f1f7f5;
+  --hero-box: #{$deep};
+  --hero-box-hover: #{$black};
+  --on-hero-box: #c9d8d6;
+  --hero-count: #{$mist};
+  --hero-due: #{$white};
+  --hero-hover: #{$deep};
+  --hero-focus: #{$white};
+  --hero-new: #{$synapse};
+  --hero-review: #{$mist};
+  --hero-done: #{$deep};
+  --hero-rejected: #e09a8a;
+
+  // the picture beside the login
+  --scene-card: #{$deep};
+  --scene-text: #{$white};
+  --scene-muted: #{$mist};
+  --scene-number: #{$synapse};
+  --scene-wire: #{$synapse};
+  --scene-detail: #{$mist};
+  --on-scene-detail: #{$deep};
+  --scene-case: #{$synapse};
+  --on-scene-case: #{$black};
+
+  --shadow-1: none;
+  --shadow-2: 0 4px 14px rgba(1, 1, 1, 0.1);
+  --shadow-3: 0 18px 48px rgba(1, 1, 1, 0.28);
+  --scrim: rgba(1, 1, 1, 0.55);
+}
+
+// Bright: white pages, a Synapse White sidebar, black for what can be done.
+[data-bs-theme='bright'] {
+  color-scheme: light;
+  --bg: #{$white};
+  --surface: #{$white};
+  --surface-2: #f4f8f7;
+  --surface-3: #{$synapse};
+  --border: #cfdedb;
+  --border-strong: #{$mist};
+  --field-border: #6b868c;
+  --heading: #{$black};
+  --text: #1f2c31;
+  --muted: #465c64;
+  --stat: #{$synapse};
+
+  --primary: #{$black};
+  --on-primary: #{$white};
+  --primary-hover: #{$slate};
+  --on-primary-hover: #{$white};
+  --primary-soft: #{$synapse};
+  --link: #{$slate};
+  --focus: #{$slate};
+
+  --chrome: #{$synapse};
+  --chrome-line: #bfd2cd;
+  --chrome-heading: #{$black};
+  --chrome-text: #1f2c31;
+  --chrome-muted: #465c64;
+  --chrome-hover: #c9dcd6;
+  --chrome-active: #{$black};
+  --on-chrome-active: #{$white};
+  --chrome-close: none;
+  --chrome-focus: #{$slate};
+
+  --hero: #{$mist};
+  --hero-heading: #{$black};
+  --hero-text: #{$black};
+  --hero-box: #{$synapse};
+  --hero-box-hover: #{$white};
+  --on-hero-box: #1f2c31;
+  --hero-count: #465c64;
+  --hero-due: #{$black};
+  --hero-hover: #{$synapse};
+  --hero-focus: #{$black};
+  --hero-new: #{$white};
+  --hero-review: #{$slate};
+  --hero-done: #{$black};
+  --hero-rejected: #{$brick};
+
+  --scene-card: #{$white};
+  --scene-text: #{$black};
+  --scene-muted: #465c64;
+  --scene-number: #{$slate};
+  --scene-wire: #{$black};
+  --scene-detail: #{$slate};
+  --on-scene-detail: #{$white};
+  --scene-case: #{$black};
+  --on-scene-case: #{$white};
+}
+
+// Dark: Neural Black pages with Deep Signal cards, Neural Mist for what can be done.
+[data-bs-theme='dark'] {
+  color-scheme: dark;
+  --bg: #{$black};
+  --surface: #{$deep};
+  --surface-2: #1c2c33;
+  --surface-3: #24373f;
+  --border: #2b3e46;
+  --border-strong: #{$slate};
+  --field-border: #6f8b91;
+  --heading: #f2f8f6;
+  --text: #d3e0dd;
+  --muted: #a3b9bc;
+  --stat: #{$deep};
+
+  --primary: #{$mist};
+  --on-primary: #{$black};
+  --primary-hover: #{$synapse};
+  --on-primary-hover: #{$black};
+  --primary-soft: #24373f;
+  --link: #b4cdd0;
+  --focus: #{$synapse};
+
+  --accent: #{$mist};
+  --accent-soft: #{$slate};
+  --accent-text: #{$synapse};
+  --callout: #{$slate};
+  --on-callout: #{$white};
+
+  --success: #{$synapse};
+  --on-success: #{$black};
+  --success-soft: #24373f;
+  --success-text: #{$synapse};
+  --info: #{$slate};
+  --info-soft: #{$slate};
+  --info-text: #{$synapse};
+  --neutral: #4b636b;
+  --neutral-soft: #24373f;
+  --neutral-text: #d3e0dd;
+  --danger: #b94a36;
+  --danger-hover: #{$brick};
+  --danger-soft: #3a211d;
+  --danger-text: #f0a898;
+
+  --step-1: #24373f;
+  --on-step-1: #d3e0dd;
+  --step-2: #{$slate};
+  --on-step-2: #{$white};
+  --step-3: #{$mist};
+  --on-step-3: #{$black};
+  --step-4: #{$synapse};
+  --on-step-4: #{$deep};
+  --step-5: #{$white};
+  --on-step-5: #{$black};
+
+  --chrome: #{$black};
+  --chrome-line: #24373f;
+  --chrome-hover: #{$deep};
+
+  --shadow-2: 0 4px 14px rgba(1, 1, 1, 0.6);
+  --shadow-3: 0 18px 48px rgba(1, 1, 1, 0.8);
+  --scrim: rgba(1, 1, 1, 0.72);
+}
+
+// Shape and motion: one rhythm for the whole application.
+:root {
+  --radius-sm: 0.375rem;
+  --radius: 0.5rem;
+  --radius-lg: 0.625rem;
+  --font-display: 'Lexend Variable', 'Segoe UI', system-ui, sans-serif;
+  --dur-fast: 120ms; // colour, press
+  --dur: 220ms; // things that open
+  --dur-slow: 480ms; // pages, drawings
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+}

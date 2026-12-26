@@ -1,0 +1,183 @@
+// The frame of every page: sidebar, top bar, page, bottom bar of phones, search window.
+$sidebar-width: 16.5rem;
+$sidebar-rail: 4.75rem;
+$topbar-height: 4rem;
+
+html { scroll-padding-top: 5rem; }
+body { background: var(--bg); min-height: 100vh; font-feature-settings: 'tnum' 1; } // figures of equal width: numbers line up
+h1, .h1 { font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem); letter-spacing: -0.02em; text-wrap: balance; }
+h2, .h2 { font-size: 1.2rem; letter-spacing: -0.01em; }
+h3, .h3 { font-size: 1.08rem; }
+.h6, h3.h6 { font-size: 1rem; }
+
+:focus-visible { outline: 3px solid var(--focus) !important; outline-offset: 2px; }
+.sidebar { --focus: var(--chrome-focus); }
+.hero, .auth-aside { --focus: var(--hero-focus); }
+main:focus, main:focus-visible { outline: 0 !important; }
+
+.skip-link {
+  position: absolute; left: 0.5rem; top: -4rem; z-index: 2000; padding: 0.6rem 1rem; border-radius: var(--radius-sm);
+  background: var(--primary); color: var(--on-primary); font-weight: 700;
+  &:focus { top: 0.5rem; color: var(--on-primary); }
+}
+
+.app-shell {
+  min-height: 100vh;
+  @include media-breakpoint-up(xl) {
+    display: grid;
+    grid-template-columns: $sidebar-width minmax(0, 1fr);
+    &.is-rail { grid-template-columns: $sidebar-rail minmax(0, 1fr); }
+  }
+}
+.app-main { display: flex; flex-direction: column; min-height: 100vh; min-width: 0; }
+.app-page {
+  flex: 1; width: 100%; max-width: 92rem; margin: 0 auto; padding: 1.75rem clamp(1rem, 2.4vw, 2.25rem) 2.5rem;
+}
+
+// ---------------------------------------------------------------- sidebar
+.sidebar {
+  display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; height: 100dvh;
+  background: var(--chrome); color: var(--chrome-text);
+  @include media-breakpoint-up(xl) { border-right: 1px solid var(--chrome-line); }
+  @include media-breakpoint-down(xl) {
+    position: fixed; left: 0; z-index: 1045; width: min(19rem, 86vw); transform: translateX(-100%);
+    visibility: hidden; // closed: not reachable with the keyboard either
+    box-shadow: var(--shadow-3);
+    transition: transform 260ms var(--ease-out), visibility 260ms;
+    &.is-open { transform: none; visibility: visible; transition-property: transform; } // visible at once, so that the focus can move in
+  }
+}
+.side-backdrop { position: fixed; inset: 0; z-index: 1040; background: var(--scrim); animation: fade var(--dur) var(--ease-out); }
+.side-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; height: $topbar-height; flex-shrink: 0; padding: 0 1.1rem;
+  .btn-close { filter: var(--chrome-close); }
+}
+.side-brand {
+  display: flex; align-items: center; gap: 0.75rem; min-width: 0; color: var(--chrome-heading); font: 600 1.1rem/1.15 var(--font-display); text-decoration: none;
+  &:hover { color: var(--chrome-heading); }
+  img { flex-shrink: 0; }
+  small { display: block; margin-top: 0.15rem; font: 400 0.8rem/1.2 $font-family-sans-serif; color: var(--chrome-muted); white-space: nowrap; }
+}
+.side-nav { position: relative; flex: 1; overflow: hidden auto; padding: 0.85rem 0.75rem 1rem; scrollbar-width: thin; scrollbar-color: var(--chrome-muted) transparent; }
+// Marks the open page and glides to the next one. Its place comes from Sidebar.jsx.
+.side-marker {
+  position: absolute; left: 0.75rem; right: 0.75rem; top: 0; height: var(--marker-h, 0); transform: translateY(var(--marker-y, 0));
+  border-radius: var(--radius-sm); background: var(--chrome-active); pointer-events: none;
+  transition: transform 340ms var(--ease-out), height 340ms var(--ease-out);
+}
+.side-group { position: relative; + .side-group { margin-top: 1.1rem; } }
+.side-title { margin: 0 0 0.25rem; padding: 0 0.8rem; font-size: 0.82rem; color: var(--chrome-muted); white-space: nowrap; }
+.side-link {
+  position: relative; display: flex; align-items: center; gap: 0.8rem; width: 100%; min-height: 2.6rem; padding: 0.35rem 0.8rem;
+  border: 0; border-radius: var(--radius-sm); background: none; color: var(--chrome-text); font-size: 0.98rem; font-weight: 500; text-align: left; text-decoration: none; white-space: nowrap;
+  transition: color var(--dur-fast), background-color var(--dur-fast);
+  .bi { flex-shrink: 0; width: 1.35rem; color: var(--chrome-muted); font-size: 1.1rem; text-align: center; transition: color var(--dur); }
+  &:hover { color: var(--chrome-heading); background: var(--chrome-hover); .bi { color: inherit; } }
+  &.active { color: var(--on-chrome-active); background: none; font-weight: 600; .bi { color: inherit; } }
+}
+.side-foot { padding: 0.6rem 0.75rem; border-top: 1px solid var(--chrome-line); }
+
+// Only icons: more room for tables. The names stay available as tooltips and for screen readers.
+@include media-breakpoint-up(xl) {
+  .is-rail .sidebar {
+    .side-head { padding: 0; justify-content: center; }
+    .side-brand span, .side-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+    .side-link { justify-content: center; padding: 0; .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); } }
+    .side-group + .side-group { margin-top: 0.6rem; padding-top: 0.6rem; border-top: 1px solid var(--chrome-line); }
+  }
+}
+
+// ---------------------------------------------------------------- top bar
+.topbar {
+  position: sticky; top: 0; z-index: 1020; display: flex; align-items: center; gap: 0.6rem; height: $topbar-height; flex-shrink: 0;
+  padding: 0 clamp(1rem, 2.4vw, 2.25rem); background: var(--surface); border-bottom: 1px solid var(--border);
+}
+.icon-btn {
+  display: grid; place-items: center; flex-shrink: 0; width: 2.75rem; height: 2.75rem; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text); font-size: 1.25rem;
+  transition: background-color var(--dur-fast), transform var(--dur-fast);
+  &:hover { background: var(--surface-3); color: var(--heading); }
+  &:active { transform: scale(0.93); }
+}
+.topbar-brand { display: flex; align-items: center; gap: 0.5rem; font: 600 1.05rem var(--font-display); color: var(--heading); text-decoration: none; &:hover { color: var(--heading); } }
+.topbar-search {
+  display: flex; align-items: center; gap: 0.6rem; flex: 0 1 25rem; min-width: 0; height: 2.6rem; padding: 0 0.5rem 0 0.9rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2); color: var(--muted); text-align: left;
+  transition: border-color var(--dur-fast), background-color var(--dur-fast);
+  &:hover { border-color: var(--border-strong); background: var(--surface); }
+  kbd { margin-left: auto; }
+}
+kbd { padding: 0.12rem 0.45rem; border: 1px solid var(--border-strong); border-radius: 0.35rem; background: var(--surface); color: var(--muted); font: 500 0.78rem $font-family-sans-serif; white-space: nowrap; }
+.user-chip {
+  display: flex; align-items: center; gap: 0.65rem; min-width: 0; padding: 0.3rem 0.5rem; border-radius: var(--radius); color: var(--heading); text-decoration: none; line-height: 1.2;
+  transition: background-color var(--dur-fast);
+  &:hover, &.active { background: var(--surface-3); color: var(--heading); }
+  strong { display: block; font-weight: 600; font-size: 0.96rem; }
+  small { display: block; color: var(--muted); font-size: 0.82rem; max-width: 15rem; }
+}
+
+// The icon of the menu beside the title of a page
+.page-icon { display: grid; place-items: center; flex-shrink: 0; width: 3rem; height: 3rem; border-radius: var(--radius); background: var(--primary); color: var(--on-primary); font-size: 1.35rem; animation: pop 380ms var(--ease-out) backwards; @include media-breakpoint-down(sm) { width: 2.6rem; height: 2.6rem; font-size: 1.2rem; } }
+
+// ---------------------------------------------------------------- choice of the theme
+.theme-menu { position: relative;
+  .theme-pop { position: absolute; top: calc(100% + 0.45rem); right: 0; z-index: 1050; width: min(20rem, calc(100vw - 2rem)); padding: 0.9rem; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-3); transform-origin: top right; animation: pop 200ms var(--ease-out); }
+}
+.theme-title { margin: 0 0 0.6rem; color: var(--muted); font: 600 0.9rem $font-family-sans-serif; }
+.theme-options { display: grid; gap: 0.5rem; margin: 0; padding: 0; border: 0;
+  &.in-row { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+  label { position: relative; display: flex; align-items: center; gap: 0.85rem; min-height: 3.6rem; padding: 0.5rem 0.65rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); cursor: pointer; line-height: 1.25; transition: border-color var(--dur-fast), background-color var(--dur-fast), transform var(--dur) var(--ease-out);
+    &:hover { border-color: var(--primary); transform: translateY(-1px); }
+    &:has(:checked) { border-color: var(--primary); background: var(--primary-soft); }
+    &:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+    strong { display: block; color: var(--heading); font-weight: 600; }
+    small { display: block; color: var(--muted); font-size: 0.86rem; }
+    > .bi { margin-left: auto; color: var(--link); font-size: 1.15rem; }
+  }
+}
+// A small picture of the application in the colours of that theme: data-bs-theme on it loads them.
+.theme-swatch { flex-shrink: 0; display: grid; grid-template: 1.05rem 0.95rem / 0.95rem repeat(3, 1fr); gap: 0.2rem; width: 4rem; overflow: hidden; border-radius: 0.45rem; background: var(--bg); box-shadow: 0 0 0 1px var(--border-strong); padding-right: 0.2rem; padding-bottom: 0.2rem;
+  span { border-radius: 0.2rem; }
+  .s-side { grid-row: 1 / 3; margin-bottom: -0.2rem; border-radius: 0; background: var(--chrome); border-right: 1px solid var(--chrome-line); }
+  .s-hero { grid-column: 2 / 5; margin-top: 0.2rem; background: var(--hero); }
+  .s-1 { background: var(--step-2); } .s-2 { background: var(--step-3); } .s-3 { background: var(--step-4); }
+}
+
+// ---------------------------------------------------------------- people as initials
+.avatar {
+  display: inline-grid; place-items: center; flex-shrink: 0; width: var(--size, 2.25rem); height: var(--size, 2.25rem); border-radius: 50%;
+  background: var(--tone-bg, var(--neutral)); color: var(--tone, var(--heading)); font: 600 max(0.78rem, var(--size, 2.25rem) * 0.36) / 1 var(--font-display);
+}
+.tone-1 { --tone-bg: var(--step-2); --tone: var(--on-step-2); }
+.tone-2 { --tone-bg: var(--step-3); --tone: var(--on-step-3); }
+.tone-3 { --tone-bg: var(--step-4); --tone: var(--on-step-4); }
+
+// ---------------------------------------------------------------- bottom bar of phones: the most used pages of the role
+.bottom-nav {
+  position: fixed; inset: auto 0 0; z-index: 1030; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 0.3rem 0.4rem calc(0.3rem + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--border); 
+  a, button {
+    display: grid; justify-items: center; gap: 0.1rem; min-height: 3.1rem; padding: 0.3rem 0.1rem; border: 0; border-radius: var(--radius-sm); background: none; color: var(--muted); font-size: 0.78rem; font-weight: 600; text-decoration: none;
+    .bi { display: grid; place-items: center; width: 3.2rem; height: 1.6rem; border-radius: 1rem; font-size: 1.15rem; transition: background-color var(--dur), color var(--dur); }
+    &.active { color: var(--heading); .bi { background: var(--primary); color: var(--on-primary); } }
+    &:active .bi { transform: scale(0.9); }
+  }
+  @include media-breakpoint-up(md) { display: none; }
+}
+@include media-breakpoint-down(md) { .app-main { padding-bottom: calc(4.2rem + env(safe-area-inset-bottom)); } }
+
+.app-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.35rem 1.5rem; padding: 1rem clamp(1rem, 2.4vw, 2.25rem); color: var(--muted); font-size: 0.86rem; border-top: 1px solid var(--border); }
+
+// ---------------------------------------------------------------- search window (Ctrl+K)
+.palette-scrim { position: fixed; inset: 0; z-index: 1080; padding: clamp(0.75rem, 12vh, 7rem) 0.75rem 0.75rem; background: var(--scrim); animation: fade 140ms var(--ease-out); }
+.palette {
+  display: flex; flex-direction: column; width: min(40rem, 100%); max-height: min(34rem, 80vh); margin: 0 auto; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-3); animation: pop 200ms var(--ease-out);
+  .palette-input { display: flex; align-items: center; gap: 0.75rem; padding: 0 1.1rem; border-bottom: 1px solid var(--border); color: var(--muted);
+    input { flex: 1; min-width: 0; height: 3.6rem; border: 0; background: none; color: var(--heading); font-size: 1.12rem; outline: 0 !important; &::placeholder { color: var(--muted); } }
+  }
+  .palette-list { flex: 1; overflow-y: auto; margin: 0; padding: 0.5rem; }
+  .palette-group { padding: 0.6rem 0.75rem 0.3rem; font-size: 0.86rem; font-weight: 600; color: var(--muted); }
+  .palette-item { display: flex; align-items: center; gap: 0.8rem; min-height: 2.9rem; padding: 0.4rem 0.75rem; border-radius: var(--radius-sm); cursor: pointer; color: var(--text);
+    > .bi { color: var(--muted); font-size: 1.1rem; }
+    small { display: block; color: var(--muted); }
+    .enter { margin-left: auto; opacity: 0; }
+    &[aria-selected='true'] { background: var(--primary-soft); color: var(--heading); .enter { opacity: 1; } > .bi { color: var(--link); } }
+  }
+  .palette-foot { display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; padding: 0.6rem 1.1rem; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.86rem; }
+}

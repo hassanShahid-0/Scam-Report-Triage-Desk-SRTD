@@ -1,0 +1,7 @@
+// SRTD theme on top of Bootstrap 5.3. Start with _tokens.scss: colours, radius and motion are defined there once.
+@import 'tokens';
+@import 'theme-bootstrap';
+@import 'motion';
+@import 'shell';
+@import 'components';
+@import 'auth';

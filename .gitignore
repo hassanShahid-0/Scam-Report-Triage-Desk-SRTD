@@ -1,0 +1,17 @@
+node_modules/
+dist/
+coverage/
+uploads/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+# submission ZIP (scripts/make-zip.ps1) and Newman output
+release/
+newman-results.xml
+# database backups
+*.dump

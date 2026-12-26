@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scam-Report Triage Desk - Project Report</title>
+<!--
+  Editable source of docs/Project_Report.pdf.
+  To regenerate the PDF: open this file in Chrome or Edge, press Ctrl+P, choose "Save as PDF",
+  paper size A4, margins "Default", and tick "Background graphics".
+-->
+<style>
+  @font-face { font-family: 'Public Sans'; src: url('fonts/public-sans-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
+  @page { size: A4; margin: 18mm 17mm 18mm 17mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Public Sans", "Segoe UI", Arial, sans-serif; font-size: 10.6pt; line-height: 1.45; color: #24343a; margin: 0; }
+  h1 { font-size: 22pt; color: #162329; margin: 0 0 4pt; line-height: 1.15; }
+  h2 { font-size: 13.5pt; color: #162329; margin: 14pt 0 5pt; padding-bottom: 3pt; border-bottom: 1.5pt solid #3d616d; break-after: avoid; }
+  h3 { font-size: 11pt; color: #3d616d; margin: 9pt 0 3pt; break-after: avoid; }
+  p { margin: 0 0 6pt; }
+  ul, ol { margin: 0 0 6pt; padding-left: 15pt; }
+  li { margin-bottom: 2pt; }
+  table { width: 100%; border-collapse: collapse; margin: 4pt 0 8pt; font-size: 9.3pt; break-inside: avoid; }
+  th, td { border: 0.6pt solid #c6d7d3; padding: 3pt 5pt; text-align: left; vertical-align: top; }
+  th { background: #dbeae5; color: #162329; }
+  code { font-family: Consolas, "DejaVu Sans Mono", monospace; font-size: 8.8pt; background: #f3f8f6; padding: 0 2pt; border-radius: 2pt; }
+  figure { margin: 6pt 0 9pt; break-inside: avoid; text-align: center; }
+  figure img { max-width: 100%; border: 0.6pt solid #c6d7d3; }
+  figcaption { font-size: 8.6pt; color: #465c64; margin-top: 3pt; }
+  .cover { border-left: 5pt solid #3d616d; padding: 6pt 0 6pt 12pt; margin-bottom: 10pt; }
+  .meta { color: #465c64; font-size: 9.5pt; }
+  .two { display: flex; gap: 10pt; align-items: flex-start; break-inside: avoid; }
+  .two > * { flex: 1; }
+  .note { font-size: 9pt; color: #465c64; }
+  .page-break { break-before: page; }
+  .fill { background: #fff6e0; padding: 0 3pt; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <h1>Scam-Report Triage Desk (SRTD)</h1>
+  <div class="meta">CS-301L Full Stack Web Development &middot; Semester project report &middot; Version 2 &middot; December 2026</div>
+  <div class="meta">React 19 (Vite) &middot; NestJS 11 &middot; PostgreSQL 16 with TypeORM &middot; Team of 3</div>
+</div>
+
+<table>
+  <tr><th style="width:28%">Member</th><th style="width:16%">Roll number</th><th>Main contribution</th></tr>
+  <tr><td><span class="fill">Member A name</span></td><td><span class="fill">____</span></td><td>Platform and security: accounts, roles, departments, guards, audit logs, CI, deployment</td></tr>
+  <tr><td><span class="fill">Member B name</span></td><td><span class="fill">____</span></td><td>Reports and detection: reports, evidence, assignment, normaliser, matching, scam intelligence</td></tr>
+  <tr><td><span class="fill">Member C name</span></td><td><span class="fill">____</span></td><td>Cases and insights: cases, actions, notes, dashboards, analytics, Postman collection, documentation</td></tr>
+</table>
+<p class="note">GitHub: https://github.com/hassanShahid-0/scam-report-triage-desk &nbsp; Live demo: <span class="fill">https://…</span></p>
+
+<h2>1. Problem and objectives</h2>
+<p>Online scams such as fake payment requests, AI voice-clone calls and fake job offers are increasing. Victims rarely
+know where to report. Their reports arrive as unstructured messages, and the same phone number, bank account or website is
+reported by many people without anyone connecting them. Victims also never hear what happened next.</p>
+<p>SRTD gives victims one place to file a structured report and follow its progress. It sends each report to the right
+department and to its least busy officer, finds earlier reports with the same details, and helps officers investigate related
+reports as one case. Objectives: (1) one reporting and tracking channel for victims, (2) fair and fast distribution of work,
+(3) less effort through automatic similarity detection, (4) a clear view for the people in charge, and (5) an accountable record of
+who changed what, and when. This is an academic simulation: actions are only recorded, no institution is contacted, and all
+demo data is synthetic.</p>
+
+<h2>2. Roles and features</h2>
+<table>
+  <tr><th style="width:15%">Role</th><th style="width:20%">Account is created by</th><th>What the role does</th></tr>
+  <tr><td><b>Reporter</b></td><td>Public registration</td><td>Submits reports with scammer details and evidence files; edits or withdraws them until an officer starts; follows the public timeline</td></tr>
+  <tr><td><b>Case officer</b></td><td>A department head</td><td>Investigates the reports assigned to them: similar reports, internal notes, cases, actions, status with a reason; asks the head when unsure</td></tr>
+  <tr><td><b>Department head</b></td><td>The Super Admin</td><td>Sees everything in their departments; assigns, reassigns and moves reports; handles the queue of the department OTHER; manages officers; department analytics</td></tr>
+  <tr><td><b>Super Admin</b></td><td>A script on the server</td><td>Manages departments and heads; routes escalated reports; sees all records, system analytics and audit logs, but does not decide on reports</td></tr>
+</table>
+<p>The website has 28 routes and a 404 page, with a menu and a dashboard for each role. Lists have search, filters, sorting and pagination
+that stay in the address, and every page has loading, empty and error states. Tables turn into cards below 768 px. A search window
+(Ctrl+K) works on every page, and there are three themes: light, bright and dark. All pages were checked at 360, 768 and 1280 px.</p>
+<div class="two">
+  <figure><img src="img/head-dashboard.jpg" alt="Dashboard of a department head" style="max-height:78mm"><figcaption>Figure 1. Dashboard of a department head. Every number opens the matching list.</figcaption></figure>
+  <figure style="flex:0.36"><img src="img/mobile-reports.jpg" alt="Report list on a phone" style="max-height:78mm"><figcaption>Figure 2. The report list at 360 px.</figcaption></figure>
+</div>
+
+<h2>3. Architecture and technology</h2>
+<figure><img src="img/architecture.png" alt="Architecture"><figcaption>Figure 3. System architecture.</figcaption></figure>
+<p><b>Frontend.</b> React functional components and hooks in JavaScript, React Router 7, Bootstrap 5 with an SCSS theme, and Chart.js.
+<code>AuthContext</code> holds the user and the session, <code>NotificationContext</code> the toasts, <code>ThemeContext</code> the theme. Eleven custom hooks hold
+repeated logic, for example <code>useApi</code> (loading, error, data, refetch; ignores outdated answers), <code>useDebounce</code> and
+<code>usePagination</code>. Shared components include AppLayout, Sidebar, DataTable, SearchFilterBar, FormField, IndicatorInput,
+EvidenceUploader, MatchPanel, ReportTimeline, ChartCard and ConfirmationModal. One Axios instance adds the token to every request, ends the
+session on 401 and shows a message on 403, 409 and server errors.</p>
+<p><b>Backend.</b> Eleven NestJS feature modules with 85 REST endpoints. Controllers only describe the route; business rules are in services,
+which get TypeORM repositories and other services by dependency injection. DTOs validate every input. All errors have the shape
+<code>{ statusCode, error, message, path, timestamp }</code>. Swagger documents the API at <code>/api/docs</code>.</p>
+<div class="two">
+  <div>
+    <h3>Request lifecycle</h3>
+    <p>Every request passes through the logging middleware (method, path, status and duration, never bodies or headers),
+    <code>ThrottlerGuard</code>, <code>JwtAuthGuard</code>, <code>RolesGuard</code>, <code>DepartmentScopeGuard</code> and
+    <code>ValidationPipe</code>. Then the controller calls a service. A change runs in one database transaction: lock the row, check
+    ownership and status again, save, write the audit entry, commit. <code>AllExceptionsFilter</code> turns every error into the
+    common shape and maps database errors to 400 or 409 without showing details.</p>
+    <h3>Technology choices</h3>
+    <p>PostgreSQL rather than MongoDB, because the data is relational: reports and indicators are many-to-many, and foreign keys,
+    constraints, row locks and transactions protect the workflow. The backend is TypeScript because NestJS is built for it. The
+    frontend stays in the JavaScript taught in the course. Next.js was not used because it needs approval.</p>
+  </div>
+  <figure style="flex:0.62"><img src="img/lifecycle.png" alt="Request lifecycle" style="max-height:104mm"><figcaption>Figure 4. Request lifecycle.</figcaption></figure>
+</div>
+
+<h2>4. Database design</h2>
+<figure><img src="img/er-diagram.png" alt="ER diagram" style="max-height:106mm"><figcaption>Figure 5. ER diagram: 14 entities and the join table <code>report_indicators</code>. A larger version is in <code>database/</code>.</figcaption></figure>
+<ul>
+  <li><b>Relationships:</b> users and departments are many-to-many through <code>department_memberships</code>, which also says who is head and who is officer. A report belongs to one reporter, department and scam type, has many assignments, status changes, notes and evidence files, and can belong to one case. Reports and indicators are many-to-many.</li>
+  <li><b>Constraints:</b> unique email, department name, reference number and <code>(indicator type, normalised value)</code>; checks for amounts, scores and dates; a partial unique index allows only one open assignment per report. Used departments and scam types cannot be deleted.</li>
+  <li><b>History:</b> assignments and status changes are rows of their own, so nothing is overwritten. Withdrawn reports are soft-deleted.</li>
+  <li><b>Migrations:</b> six migrations build the schema; <code>synchronize</code> is off everywhere. An end-to-end test upgrades a Version 1 database and compares all records before and after.</li>
+</ul>
+
+<h2>5. Automatic assignment</h2>
+<p>The reporter chooses a department; the scam type suggests one. In the transaction that creates the report, the service locks the
+active officers of the department (<code>SELECT … FOR NO KEY UPDATE</code>) and counts their workload: submitted reports, reports under
+review, and linked reports whose case is still open. The officer with the lowest number gets the report. If several are equal, the one
+who has waited longest since the last assignment is chosen. The lock matters: without it, reports that arrive together would all see the
+same numbers and go to the same officer. A test submits 12 reports at once and checks that they are spread evenly.</p>
+<p>When the reporter chooses "Other / Not sure", or nobody is available, the report waits in a queue. A head reads it and
+chooses department and officer, or escalates it to the Super Admin. A reassignment needs a reason, and the history keeps every entry.</p>
+<div class="two">
+  <figure><img src="img/workload.jpg" alt="Officer workload" style="max-height:62mm"><figcaption>Figure 6. Workload of the officers of a department.</figcaption></figure>
+  <figure><img src="img/report-form.jpg" alt="Report form" style="max-height:62mm"><figcaption>Figure 7. First of four steps of the report form, with the suggested department.</figcaption></figure>
+</div>
+
+<h2>6. Similarity detection and investigation</h2>
+<p><b>Normalisation.</b> Every phone number, account, wallet, website, email and handle is stored once in a normalised form, so
+<code>0300-123 4567</code> and <code>+92 300 1234567</code> both become <code>923001234567</code>. Websites lose the scheme,
+<code>www.</code>, query and trailing slash. Reports that use the same detail are therefore connected to the same row.</p>
+<table>
+  <tr><th>Signal</th><th>Points</th><th>Signal</th><th>Points</th></tr>
+  <tr><td>Same phone, bank account or wallet</td><td>+50 each</td><td>Same scam type</td><td>+10</td></tr>
+  <tr><td>Same website</td><td>+40 each</td><td>Incidents within 14 days</td><td>+5</td></tr>
+  <tr><td>Same email</td><td>+30 each</td><td>Similar description (<code>pg_trgm</code> &gt; 0.4)</td><td>+10</td></tr>
+  <tr><td>Same social handle</td><td>+20 each</td><td>Maximum and levels</td><td>100; high from 50, medium from 20</td></tr>
+</table>
+<p>A report with a match is flagged, and the officer sees the score, the reasons and a graph of the shared details. The score is advice only: the
+application never merges or links reports by itself. The officer opens the related report, then creates a case from the reports or
+links them to an existing one. Of a report in another department only the number and the shared details are visible.</p>
+<div class="two">
+  <figure><img src="img/investigation.jpg" alt="Investigation page" style="max-height:88mm"><figcaption>Figure 8. Investigation page with the connections of a report.</figcaption></figure>
+  <figure><img src="img/case.jpg" alt="Case" style="max-height:88mm"><figcaption>Figure 9. A case with its status, connections and timeline.</figcaption></figure>
+</div>
+<p><b>Cases</b> follow the lifecycle OPEN, INVESTIGATING, ESCALATED, RESOLVED, CLOSED; other steps are refused with 409. Officers record
+actions such as "account freeze requested" and decide whether reporters see them. Internal notes are kept in their own table and never
+sent to reporters. Closing a case closes its reports in the same transaction. <b>Scam intelligence</b> lists every detail with its
+reports, cases, dates and risk level, and highlights those in three or more reports.</p>
+<p><b>Analytics.</b> All numbers and charts come from aggregate queries in PostgreSQL: reports and cases per week and month, departments, scam
+types, status, severity, losses, resolution rate and time, workload and repeated details, with filters. A head gets only their own
+departments, because the filter is part of the query.</p>
+<figure><img src="img/analytics.jpg" alt="System analytics" style="max-height:84mm"><figcaption>Figure 10. System analytics of the Super Admin.</figcaption></figure>
+
+<h2>7. Security, privacy and audit trail</h2>
+<table>
+  <tr><th style="width:25%">Requirement</th><th>Implementation</th></tr>
+  <tr><td>Passwords and sessions</td><td>bcrypt; the hash is never selected or returned. JWT for 60 minutes with a token version: logout, a new password and a disabled account make all earlier tokens invalid (401).</td></tr>
+  <tr><td>Roles</td><td>Four roles, checked by <code>RolesGuard</code>. No request can choose or change a role: each route creates one kind of account, and the Super Admin is created on the server only.</td></tr>
+  <tr><td>Departments and ownership</td><td>Checked in <code>DepartmentScopeGuard</code> and again in the service on the locked row. Memberships are read from the database for every request. Reporters reach only their own reports.</td></tr>
+  <tr><td>Input</td><td>DTOs reject unknown fields with 400, so <code>role</code> or <code>status</code> cannot be smuggled in. All queries are parameterised, sort fields come from fixed lists.</td></tr>
+  <tr><td>Uploads</td><td>PNG, JPG and PDF up to 5 MB; type, extension and first bytes are checked. Files get random names and are downloaded only through an authorised route.</td></tr>
+  <tr><td>Hardening</td><td>Helmet, a content security policy, CORS for the own website only, rate limits, one message for every failed login. The application does not start without a secret, and in production not with a short one.</td></tr>
+  <tr><td>Privacy</td><td>Responses are built field by field for each role. Phone and account numbers are masked in lists. Reporters never get notes, scores or staff names.</td></tr>
+</table>
+<p><b>Audit trail.</b> <code>AuditService.record()</code> runs inside the transaction of the change, so both are saved or neither. An entry has
+the person, role, action, record, department, a readable summary and the old and new values of listed fields. Secrets are removed and
+scammer details are masked. No endpoint changes or deletes entries, and a database trigger rejects it as well. One test performs 30 different
+operations, from the creation of a department to the closing of a case. Each writes exactly the expected entries, and the same request
+from the wrong role gets 403 and writes none.</p>
+<table>
+  <tr><th style="width:22%">Required test</th><th>Evidence</th></tr>
+  <tr><td>Authorised change</td><td>An officer creates a case: 201, and the log shows it with person and time (Postman T13 and T15, e2e test)</td></tr>
+  <tr><td>Unauthorised change</td><td>A reporter sends <code>POST /cases</code>: 403, and the number of cases and log entries is unchanged (T11, e2e test)</td></tr>
+  <tr><td>Audit review</td><td>Officers read the entries of their departments, reporters get 403 (T10, T15, T23), no entry contains a password or token</td></tr>
+</table>
+<figure><img src="img/audit.jpg" alt="Audit logs" style="max-height:62mm"><figcaption>Figure 11. Audit logs of the Super Admin.</figcaption></figure>
+
+<h2>8. Testing and CI</h2>
+<div class="two">
+  <div>
+    <ul>
+      <li><b>133 Jest unit tests:</b> normalisation, scoring, workload, choice of officer, guards, department access, authentication, redaction and status rules.</li>
+      <li><b>335 Supertest end-to-end tests</b> on a real PostgreSQL database. One table lists all 85 endpoints with the allowed roles; the test fails when a route is missing or lets the wrong role in.</li>
+      <li><b>Postman and Newman:</b> 45 test cases, 218 requests and 364 assertions without a failure, including reports and assignments sent at the same moment.</li>
+      <li><b>Browser:</b> the complete workflow was run by a script through the real pages with all four roles, up to the audit logs. Another script opened every page of every role at three widths in all three themes.</li>
+    </ul>
+    <p><b>GitHub Actions</b> runs three jobs for every push and pull request: the backend with a PostgreSQL service (install, lint, build,
+    migrations, unit tests, end-to-end tests, Newman), the frontend (install, lint, build) and Docker Compose (build, start, log in).
+    <span class="fill">Add the screenshot of the green run here.</span></p>
+  </div>
+  <figure style="flex:0.8"><img src="img/newman-summary.png" alt="Newman summary" style="max-height:92mm"><figcaption>Figure 12. End of the Newman run.</figcaption></figure>
+</div>
+
+<h2>9. Deployment, limitations and teamwork</h2>
+<p><b>Running it.</b> <code>docker compose up --build</code> starts PostgreSQL, the API (which migrates and seeds by itself) and nginx with the
+website. On Windows, <code>setup.bat</code> and <code>start-dev.bat</code> do the same without Docker. <code>docs/DEPLOYMENT.md</code> describes the
+hosted version with Neon, Render and Vercel. The seed creates 1 Super Admin, 4 heads, 7 officers, 5 reporters, 9 departments, 12 scam
+types, 63 reports over six months, 8 cases and 11 actions.</p>
+<p><b>Limitations and future work.</b> Evidence files are on the local disk; a hosted version needs object storage. Matching compares exact
+normalised values, so look-alike spellings of a website are not connected. There are no email or SMS messages about status changes. The
+token is in <code>localStorage</code>; it is short-lived and the content security policy blocks foreign scripts, but an httpOnly cookie with
+CSRF protection would be stronger. Possible extensions are anonymous reports with a tracking code and a graph of the connections between cases.</p>
+<p><b>Teamwork.</b> The work was divided into vertical slices (page 1 and <code>docs/AGILE_PLAN.md</code>), so everybody works on backend and
+frontend.
+<span class="fill">Add the board, the commit graph and the contribution of each member before submission.</span></p>
+
+</body>
+</html>

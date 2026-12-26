@@ -1,0 +1,186 @@
+erDiagram
+    users ||--o{ evidence : "uploads (uploadedById)"
+    reports ||--o{ evidence : "has (CASCADE)"
+    users ||--o{ actions : "performs (performedById)"
+    departments ||--o{ cases : "owns (departmentId)"
+    departments ||--o{ report_assignments : "in (departmentId)"
+    users |o--o{ audit_logs : "actor (actorId, SET NULL)"
+    users ||--o{ cases : "assigned (assignedOfficerId)"
+    reports ||--o{ report_indicators : ""
+    users |o--o{ reports : "handles (assignedOfficerId)"
+    users ||--o{ cases : "created (createdById)"
+    users ||--o{ department_memberships : "works in (CASCADE)"
+    departments ||--o{ reports : "owns (departmentId)"
+    departments ||--o{ department_memberships : "has members (RESTRICT)"
+    reports ||--o{ report_status_history : "history (CASCADE)"
+    users ||--o{ report_assignments : "gets (assignedOfficerId)"
+    indicators ||--o{ report_indicators : ""
+    cases ||--o{ actions : "has (caseId)"
+    cases ||--o{ case_status_history : "history (CASCADE)"
+    cases |o--o{ reports : "suggested (suggestedCaseId)"
+    users ||--o{ reports : "files (reporterId)"
+    reports ||--o{ report_assignments : "history (CASCADE)"
+    scam_types ||--o{ reports : "categorises (RESTRICT)"
+    reports |o--o{ internal_notes : "notes (CASCADE)"
+    cases |o--o{ internal_notes : "notes (CASCADE)"
+    cases |o--o{ reports : "groups (caseId)"
+    users |o--o{ internal_notes : "writes (authorId)"
+    departments |o--o{ scam_types : "receives (departmentId)"
+
+    departments {
+        uuid id PK
+        varchar name UK
+        text description
+        boolean isActive
+        boolean isDefault "exactly one is true"
+        boolean isOther "at most one: Other / Not sure"
+        timestamptz createdAt
+        timestamptz updatedAt
+    }
+    internal_notes {
+        uuid id PK
+        uuid reportId FK "CHECK: a report or a case"
+        uuid caseId FK
+        uuid authorId FK
+        text body
+        timestamptz createdAt
+    }
+    case_status_history {
+        uuid id PK
+        uuid caseId FK
+        enum previousStatus
+        enum newStatus
+        uuid changedById FK
+        timestamptz createdAt
+    }
+    reports {
+        uuid id PK
+        varchar referenceNo UK "SRD-2026-000123"
+        uuid reporterId FK
+        uuid scamTypeId FK
+        uuid departmentId FK
+        uuid assignedOfficerId FK
+        timestamptz assignedAt "CHECK: set with the officer"
+        boolean staffRouted "a head or admin decided"
+        timestamptz escalatedAt "CHECK: set with the reason"
+        text escalationReason
+        varchar title
+        text description
+        date incidentDate
+        enum contactMethod
+        numeric amountLost "CHECK >= 0"
+        enum status
+        boolean flagged
+        int matchScore "CHECK 0-100"
+        enum matchLevel "HIGH | MEDIUM | NONE"
+        uuid suggestedCaseId FK
+        uuid caseId FK
+        timestamptz headReviewAt "CHECK: set with the question"
+        text headReviewReason
+        text statusReason
+        timestamptz resolvedAt
+        timestamptz deletedAt "soft delete"
+    }
+    department_memberships {
+        uuid id PK
+        uuid userId FK "UK with departmentId"
+        uuid departmentId FK
+        enum membershipRole "OFFICER | HEAD"
+        boolean isActive
+        timestamptz createdAt
+        timestamptz updatedAt
+    }
+    scam_types {
+        uuid id PK
+        varchar name UK
+        text description
+        enum riskLevel "LOW | MEDIUM | HIGH"
+        boolean isActive
+        uuid departmentId FK "empty = default department"
+    }
+    users {
+        uuid id PK
+        varchar fullName
+        varchar email UK
+        varchar passwordHash
+        enum role "REPORTER | OFFICER | HEAD | ADMIN"
+        int tokenVersion
+        boolean isActive
+        timestamptz createdAt
+        timestamptz updatedAt
+    }
+    report_status_history {
+        uuid id PK
+        uuid reportId FK
+        enum previousStatus
+        enum newStatus
+        uuid changedById FK
+        text reason
+        timestamptz createdAt
+    }
+    indicators {
+        uuid id PK
+        enum type "PHONE | BANK_ACCOUNT | WALLET | URL | EMAIL | SOCIAL_HANDLE"
+        varchar normalizedValue "UK with type"
+        varchar maskedValue
+        enum riskLevel "empty = automatic"
+    }
+    evidence {
+        uuid id PK
+        uuid reportId FK
+        uuid uploadedById FK
+        varchar originalName
+        varchar storedName
+        varchar mimeType
+        int sizeBytes
+    }
+    cases {
+        uuid id PK
+        varchar caseNumber UK "CASE-2026-0042"
+        varchar title
+        text summary
+        enum severity "LOW | MEDIUM | HIGH | CRITICAL"
+        enum status "OPEN ... CLOSED"
+        uuid departmentId FK
+        uuid assignedOfficerId FK
+        uuid createdById FK
+        timestamptz resolvedAt
+        timestamptz closedAt
+    }
+    actions {
+        uuid id PK
+        uuid caseId FK
+        enum type
+        enum status "PENDING | DONE"
+        text note
+        boolean visibleToReporter
+        uuid performedById FK
+        timestamptz completedAt
+    }
+    report_indicators {
+        uuid reportId PK,FK
+        uuid indicatorId PK,FK
+    }
+    report_assignments {
+        uuid id PK
+        uuid reportId FK "UK while endedAt is empty"
+        uuid assignedOfficerId FK
+        uuid departmentId FK
+        uuid assignedById FK
+        enum assignmentType "AUTOMATIC | MANUAL | REASSIGNMENT"
+        text assignmentReason
+        timestamptz assignedAt
+        timestamptz endedAt "CHECK >= assignedAt"
+    }
+    audit_logs {
+        uuid id PK
+        uuid actorId FK
+        varchar actorRole
+        uuid departmentId "no FK: the log of a deleted department stays"
+        enum action "CREATE | UPDATE | DELETE"
+        varchar entityType
+        uuid entityId
+        text summary
+        jsonb changes "whitelisted, redacted"
+        timestamptz createdAt
+    }

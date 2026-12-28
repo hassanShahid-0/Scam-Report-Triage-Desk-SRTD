@@ -8,8 +8,12 @@ const KEY = 'srtd.theme';
 
 /** Until somebody chooses a theme, the setting of the operating system decides between light and dark. */
 function firstTheme() {
-  const saved = localStorage.getItem(KEY);
-  if (Object.hasOwn(THEMES, saved)) return saved;
+  try {
+    const saved = localStorage.getItem(KEY);
+    if (Object.hasOwn(THEMES, saved)) return saved;
+  } catch {
+    /* storage blocked or unavailable */
+  }
   return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
@@ -39,7 +43,11 @@ export function ThemeProvider({ children }) {
   }, [theme]);
 
   const chooseTheme = useCallback((next, origin) => {
-    localStorage.setItem(KEY, next);
+    try {
+      localStorage.setItem(KEY, next);
+    } catch {
+      /* storage blocked or unavailable */
+    }
     setChosen(next);
     // flushSync finishes the change inside of the transition, so that the browser sees the new page.
     if (document.startViewTransition && !prefersReducedMotion()) reveal(origin, () => flushSync(() => setTheme(next)));

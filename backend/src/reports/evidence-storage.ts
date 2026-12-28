@@ -9,8 +9,8 @@ export const ALLOWED_EVIDENCE_TYPES: Record<string, { ext: string[]; magic: numb
   'application/pdf': { ext: ['.pdf'], magic: [[0x25, 0x50, 0x44, 0x46]] },
 };
 
-/** Multer's hard cap; the configurable MAX_UPLOAD_MB check happens in validateEvidence(). */
-export const MULTER_HARD_LIMIT_BYTES = 20 * 1024 * 1024;
+/** Multer's hard cap (1 MB headroom above the default 5 MB so validateEvidence() returns the field error). */
+export const MULTER_HARD_LIMIT_BYTES = 6 * 1024 * 1024;
 
 /**
  * Checks MIME type, extension AND the file's magic bytes, so a renamed .exe

@@ -111,4 +111,7 @@ export function focusFirstError(errors) {
   });
 }
 
-export const caseTitleError = (title) => ((title ?? '').trim().length < 5 ? 'Title must be 5 to 150 characters' : undefined);
+export const caseTitleError = (title) => {
+  const len = (title ?? '').trim().length;
+  return len < 5 || len > 150 ? 'Title must be 5 to 150 characters' : undefined;
+};

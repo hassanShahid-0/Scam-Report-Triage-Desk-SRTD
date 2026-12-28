@@ -34,6 +34,7 @@ export default function LinkGraph({ details, reports, self, label }) {
       const [a, b] = [nodes.current[from], nodes.current[to]];
       if (!a || !b) return [];
       const [p, q] = [a.offsetParent, b.offsetParent];
+      if (!p || !q) return [];
       const x1 = p.offsetLeft + a.offsetLeft + a.offsetWidth;
       const y1 = p.offsetTop + a.offsetTop + a.offsetHeight / 2;
       const x2 = q.offsetLeft + b.offsetLeft;

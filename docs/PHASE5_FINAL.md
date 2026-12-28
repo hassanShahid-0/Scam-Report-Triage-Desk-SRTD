@@ -223,10 +223,8 @@ checked as a production build with the content security policy of `nginx.conf`:
 | Choosing a theme: menu, keyboard, profile, search window, charts, reload | 15 of 15 checks passed |
 | Lint and build | No errors |
 
-**GitHub Actions.** The runs of [Phase 1](https://github.com/hassanShahid-0/scam-report-triage-desk/actions/runs/51376767732),
-[Phase 3](https://github.com/hassanShahid-0/scam-report-triage-desk/actions/runs/51491069333) and
-[Phase 4](https://github.com/hassanShahid-0/scam-report-triage-desk/actions/runs/51504601001) were successful. The workflow of Phase 5 has
-one job more and runs with the next push.
+**GitHub Actions.** The [run of 28 December 2026](https://github.com/hassanShahid-0/Scam-Report-Triage-Desk-SRTD/actions/runs/52288995430)
+was successful in all three jobs: backend, frontend and Docker Compose. Screenshot: [`board/ci-green-run.png`](board/ci-green-run.png).
 
 ## 10. Submission
 
@@ -239,8 +237,8 @@ folders or uploads.
 
 **Only the team can add these:**
 
-- [ ] Names, roll numbers and contributions: [TEAM_CONTRIBUTIONS.md](TEAM_CONTRIBUTIONS.md), [README](../README.md#team-and-contributions),
+- [x] Names, roll numbers and contributions: [TEAM_CONTRIBUTIONS.md](TEAM_CONTRIBUTIONS.md), [README](../README.md#team-and-contributions),
       `docs/report/Project_Report.html`
-- [ ] Links of the hosted version: `LINKS.txt`, project report ([deployment guide](DEPLOYMENT.md))
-- [ ] Screenshots of the project board, the commit graph and the green CI run: `docs/board/`, project report
-- [ ] Then build the PDF again: open the HTML file in Edge, Ctrl+P, "Save as PDF", A4, with background graphics, as `docs/Project_Report.pdf`
+- [x] Links of the hosted version: `LINKS.txt` in the submission ZIP ([deployment guide](DEPLOYMENT.md))
+- [x] Screenshots of the project board, the commit graph and the green CI run: `docs/board/`, project report
+- [x] Then build the PDF again: open the HTML file in Edge, Ctrl+P, "Save as PDF", A4, with background graphics, as `docs/Project_Report.pdf`

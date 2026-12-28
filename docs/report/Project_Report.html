@@ -45,11 +45,11 @@
 
 <table>
   <tr><th style="width:28%">Member</th><th style="width:16%">Roll number</th><th>Main contribution</th></tr>
-  <tr><td><span class="fill">Member A name</span></td><td><span class="fill">____</span></td><td>Platform and security: accounts, roles, departments, guards, audit logs, CI, deployment</td></tr>
-  <tr><td><span class="fill">Member B name</span></td><td><span class="fill">____</span></td><td>Reports and detection: reports, evidence, assignment, normaliser, matching, scam intelligence</td></tr>
-  <tr><td><span class="fill">Member C name</span></td><td><span class="fill">____</span></td><td>Cases and insights: cases, actions, notes, dashboards, analytics, Postman collection, documentation</td></tr>
+  <tr><td>Hassan Shahid (group leader)</td><td>241790</td><td>Platform and security: accounts, roles, departments, guards, audit logs, CI, deployment</td></tr>
+  <tr><td>Maryam Numan</td><td>241910</td><td>Reports and detection: reports, evidence, assignment, normaliser, matching, scam intelligence</td></tr>
+  <tr><td>Imaan Fatima</td><td>231693</td><td>Cases and insights: cases, actions, notes, dashboards, analytics, Postman collection, documentation</td></tr>
 </table>
-<p class="note">GitHub: https://github.com/hassanShahid-0/scam-report-triage-desk &nbsp; Live demo: <span class="fill">https://…</span></p>
+<p class="note">GitHub: https://github.com/hassanShahid-0/Scam-Report-Triage-Desk-SRTD &nbsp; Live demo: see <code>LINKS.txt</code> in the submission</p>
 
 <h2>1. Problem and objectives</h2>
 <p>Online scams such as fake payment requests, AI voice-clone calls and fake job offers are increasing. Victims rarely
@@ -188,8 +188,7 @@ from the wrong role gets 403 and writes none.</p>
       <li><b>Browser:</b> the complete workflow was run by a script through the real pages with all four roles, up to the audit logs. Another script opened every page of every role at three widths in all three themes.</li>
     </ul>
     <p><b>GitHub Actions</b> runs three jobs for every push and pull request: the backend with a PostgreSQL service (install, lint, build,
-    migrations, unit tests, end-to-end tests, Newman), the frontend (install, lint, build) and Docker Compose (build, start, log in).
-    <span class="fill">Add the screenshot of the green run here.</span></p>
+    migrations, unit tests, end-to-end tests, Newman), the frontend (install, lint, build) and Docker Compose (build, start, log in). Figure 13 shows the run of 28 December 2026.</p>
   </div>
   <figure style="flex:0.8"><img src="img/newman-summary.png" alt="Newman summary" style="max-height:92mm"><figcaption>Figure 12. End of the Newman run.</figcaption></figure>
 </div>
@@ -204,8 +203,10 @@ normalised values, so look-alike spellings of a website are not connected. There
 token is in <code>localStorage</code>; it is short-lived and the content security policy blocks foreign scripts, but an httpOnly cookie with
 CSRF protection would be stronger. Possible extensions are anonymous reports with a tracking code and a graph of the connections between cases.</p>
 <p><b>Teamwork.</b> The work was divided into vertical slices (page 1 and <code>docs/AGILE_PLAN.md</code>), so everybody works on backend and
-frontend.
-<span class="fill">Add the board, the commit graph and the contribution of each member before submission.</span></p>
+frontend. The tasks were GitHub issues on a project board (Figure 14). What each member did is listed in <code>docs/TEAM_CONTRIBUTIONS.md</code>.</p>
+<figure><img src="../board/ci-green-run.png" alt="Successful GitHub Actions run with three jobs" style="max-height:72mm"><figcaption>Figure 13. Successful run of all three CI jobs.</figcaption></figure>
+<figure><img src="../board/board-m4-table.jpg" alt="GitHub project board as a table" style="max-height:112mm"><figcaption>Figure 14. Project board on 28 December 2026, with the owner of each task.</figcaption></figure>
+<figure><img src="../board/commit-graph.png" alt="Commit graph" style="max-height:95mm"><figcaption>Figure 15. The latest commits in the commit graph.</figcaption></figure>
 
 </body>
 </html>

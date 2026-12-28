@@ -92,5 +92,13 @@
   },
   "engines": {
     "node": ">=20"
+  },
+  "overrides": {
+    "typeorm": {
+      "glob": "^14.0.9"
+    },
+    "@nestjs/cli": {
+      "glob": "^14.0.9"
+    }
   }
 }
